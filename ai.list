@@ -1,0 +1,298 @@
+# Quantumult X filters for international AI services
+# Policy: Grok
+# Updated: 2026-12-01
+# Reference: https://ddgksf2013.top/filter/Ai.yaml
+# Supplemental domain inventory: https://github.com/v2fly/domain-list-community/blob/master/data/category-ai-!cn
+# Shared networks are scoped to individual product hosts or service patterns.
+
+# xAI / Grok
+# Cursor and Grok share the accounts.spacexsi.com sign-in endpoint.
+# https://cursor.com/help/troubleshooting/sign-in-domains
+HOST-SUFFIX,x.ai,Grok
+HOST-SUFFIX,grok.com,Grok
+HOST-SUFFIX,grok.x.com,Grok
+HOST-SUFFIX,grokipedia.com,Grok
+HOST-SUFFIX,grokusercontent.com,Grok
+HOST-SUFFIX,grokcli.io,Grok
+HOST,accounts.spacexsi.com,Grok
+
+# OpenAI / ChatGPT / Codex
+# https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps
+HOST-SUFFIX,chatgpt.com,Grok
+HOST-SUFFIX,oaistatic.com,Grok
+HOST-SUFFIX,oaistatsig.com,Grok
+HOST-SUFFIX,oaiusercontent.com,Grok
+HOST-SUFFIX,openai.com,Grok
+HOST,cdn.openaimerge.com,Grok
+HOST,chat.com,Grok
+HOST,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,Grok
+HOST,openaicomproductionae4b.blob.core.windows.net,Grok
+HOST,production-openaicom-storage.azureedge.net,Grok
+
+# Anthropic / Claude / Claude Code
+# https://code.claude.com/docs/en/network-config#network-access-requirements
+HOST-SUFFIX,anthropic.com,Grok
+HOST-SUFFIX,claude.ai,Grok
+HOST-SUFFIX,claude.com,Grok
+HOST-SUFFIX,claudemcpcontent.com,Grok
+HOST-SUFFIX,claudeusercontent.com,Grok
+
+# Google Gemini / AI Studio / Antigravity / NotebookLM / Colab / Flow
+# https://ai.google/products/
+# https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations
+HOST-SUFFIX,ai.google,Grok
+HOST-SUFFIX,ai.studio,Grok
+HOST-SUFFIX,antigravity.google,Grok
+HOST-SUFFIX,colab.google.com,Grok
+HOST-SUFFIX,colab.research.google.com,Grok
+HOST-SUFFIX,deepmind.com,Grok
+HOST-SUFFIX,deepmind.google,Grok
+HOST-SUFFIX,flowmusic.app,Grok
+HOST-SUFFIX,flowmusic.google,Grok
+HOST-SUFFIX,gemini-api-docs-mcp.dev,Grok
+HOST-SUFFIX,gemini.google,Grok
+HOST-SUFFIX,gemini.google.com,Grok
+HOST-SUFFIX,generativeai.google,Grok
+HOST-SUFFIX,jules.google,Grok
+HOST-SUFFIX,notebooklm.google,Grok
+HOST-SUFFIX,notebooklm.google.com,Grok
+HOST,ai.google.dev,Grok
+HOST,aiplatform.eu.rep.googleapis.com,Grok
+HOST,aiplatform.googleapis.com,Grok
+HOST,aiplatform.us.rep.googleapis.com,Grok
+HOST,aistudio.google.com,Grok
+HOST,alkalimakersuite-pa.clients6.google.com,Grok
+HOST,bard.google.com,Grok
+HOST,cloudaicompanion.googleapis.com,Grok
+HOST,cloudcode-pa.googleapis.com,Grok
+HOST,daily-cloudcode-pa.googleapis.com,Grok
+HOST,flow.google.com,Grok
+HOST,generativelanguage.googleapis.com,Grok
+HOST,idx.google.com,Grok
+HOST,labs.google,Grok
+HOST,labs.google.com,Grok
+HOST,makersuite.google.com,Grok
+HOST,proactivebackend-pa.googleapis.com,Grok
+HOST,stitch.google.com,Grok
+HOST,stitch.withgoogle.com,Grok
+HOST,studio.firebase.google.com,Grok
+HOST-WILDCARD,*-aiplatform.googleapis.com,Grok
+
+# Microsoft Copilot / Foundry / Azure OpenAI
+HOST-SUFFIX,cognitiveservices.azure.com,Grok
+HOST-SUFFIX,copilot.cloud.microsoft,Grok
+HOST-SUFFIX,copilot.com,Grok
+HOST-SUFFIX,copilot.microsoft.com,Grok
+HOST-SUFFIX,copilotstudio.microsoft.com,Grok
+HOST-SUFFIX,openai.azure.com,Grok
+HOST-SUFFIX,services.ai.azure.com,Grok
+HOST,ai.azure.com,Grok
+HOST,edgeservices.bing.com,Grok
+HOST,gateway.bingviz.microsoft.net,Grok
+HOST,gateway.bingviz.microsoftapp.net,Grok
+HOST,sydney.bing.com,Grok
+
+# Meta AI / Muse / Llama
+HOST-SUFFIX,llama.com,Grok
+HOST-SUFFIX,llamameta.net,Grok
+HOST-SUFFIX,meta.ai,Grok
+HOST-SUFFIX,metaaiusercontent.com,Grok
+HOST-SUFFIX,metaaivm.com,Grok
+HOST-SUFFIX,muse.ai,Grok
+HOST,production.museai.com,Grok
+
+# Apple Intelligence / Private Cloud Compute
+# https://support.apple.com/en-us/101555
+HOST,apple-relay.apple.com,Grok
+HOST,apple-relay.cloudflare.com,Grok
+HOST,apple-relay.fastly-edge.com,Grok
+HOST,cp4.cloudflare.com,Grok
+
+# Perplexity / AI search and research
+HOST-SUFFIX,blackbox.ai,Grok
+HOST-SUFFIX,consensus.app,Grok
+HOST-SUFFIX,duck.ai,Grok
+HOST-SUFFIX,elicit.com,Grok
+HOST-SUFFIX,exa.ai,Grok
+HOST-SUFFIX,firecrawl.dev,Grok
+HOST-SUFFIX,genspark.ai,Grok
+HOST-SUFFIX,inflection.ai,Grok
+HOST-SUFFIX,perplexity.ai,Grok
+HOST-SUFFIX,perplexity.com,Grok
+HOST-SUFFIX,pplx.ai,Grok
+HOST-SUFFIX,scite.ai,Grok
+HOST-SUFFIX,tavily.com,Grok
+HOST-SUFFIX,you.com,Grok
+HOST,ai-chat-premium.bsg.brave.com,Grok
+HOST,ai-chat.bsg.brave.com,Grok
+HOST,pplx-res.cloudinary.com,Grok
+
+# Chat and personal assistants
+HOST-SUFFIX,ai.com,Grok
+HOST-SUFFIX,arena.ai,Grok
+HOST-SUFFIX,character.ai,Grok
+HOST-SUFFIX,manus.im,Grok
+HOST-SUFFIX,manuscdn.com,Grok
+HOST-SUFFIX,mistral.ai,Grok
+HOST-SUFFIX,pi.ai,Grok
+HOST-SUFFIX,poe.com,Grok
+HOST-SUFFIX,poecdn.net,Grok
+HOST-SUFFIX,venice.ai,Grok
+
+# Cursor
+HOST-SUFFIX,cursor-cdn.com,Grok
+HOST-SUFFIX,cursor.com,Grok
+HOST-SUFFIX,cursor.sh,Grok
+HOST-SUFFIX,cursorapi.com,Grok
+HOST-SUFFIX,cursorvm.com,Grok
+HOST,agent-stores.s3.amazonaws.com,Grok
+HOST,agent-stores.s3.us-east-1.amazonaws.com,Grok
+HOST,anysphere-binaries.s3.us-east-1.amazonaws.com,Grok
+HOST,cursor.blob.core.windows.net,Grok
+
+# GitHub Copilot / DeepWiki
+# https://docs.github.com/en/copilot/reference/copilot-allowlist-reference
+HOST-SUFFIX,deepwiki.com,Grok
+HOST-SUFFIX,githubcopilot.com,Grok
+HOST,copilot-proxy.githubusercontent.com,Grok
+HOST,copilot-reports.github.com,Grok
+HOST,copilot-telemetry.githubusercontent.com,Grok
+HOST,origin-tracker.githubusercontent.com,Grok
+
+# AI coding assistants and app builders
+HOST-SUFFIX,augmentcode.com,Grok
+HOST-SUFFIX,bolt.new,Grok
+HOST-SUFFIX,clawhub.ai,Grok
+HOST-SUFFIX,cline.bot,Grok
+HOST-SUFFIX,codeium.com,Grok
+HOST-SUFFIX,codeiumdata.com,Grok
+HOST-SUFFIX,coderabbit.ai,Grok
+HOST-SUFFIX,continue.dev,Grok
+HOST-SUFFIX,devin.ai,Grok
+HOST-SUFFIX,devinenterprise.com,Grok
+HOST-SUFFIX,grazie.ai,Grok
+HOST-SUFFIX,kilo.ai,Grok
+HOST-SUFFIX,kiro.aws.dev,Grok
+HOST-SUFFIX,kiro.dev,Grok
+HOST-SUFFIX,lovable.dev,Grok
+HOST-SUFFIX,openclaw.ai,Grok
+HOST-SUFFIX,opencode.ai,Grok
+HOST-SUFFIX,poolside.ai,Grok
+HOST-SUFFIX,qodo.ai,Grok
+HOST-SUFFIX,replit.com,Grok
+HOST-SUFFIX,tabnine.com,Grok
+HOST-SUFFIX,v0.app,Grok
+HOST-SUFFIX,v0.dev,Grok
+HOST-SUFFIX,windsurf.com,Grok
+HOST,ai.jetbrains.com,Grok
+HOST,cloud.zed.dev,Grok
+HOST,coderabbit.gallery.vsassets.io,Grok
+HOST,q.eu-central-1.amazonaws.com,Grok
+HOST,q.us-east-1.amazonaws.com,Grok
+
+# Model hubs / inference APIs / AI app infrastructure
+HOST-SUFFIX,aimlapi.com,Grok
+HOST-SUFFIX,anythingllm.com,Grok
+HOST-SUFFIX,baseten.co,Grok
+HOST-SUFFIX,cerebras.ai,Grok
+HOST-SUFFIX,chutes.ai,Grok
+HOST-SUFFIX,cohere.com,Grok
+HOST-SUFFIX,crewai.com,Grok
+HOST-SUFFIX,deepinfra.com,Grok
+HOST-SUFFIX,dify.ai,Grok
+HOST-SUFFIX,fal.ai,Grok
+HOST-SUFFIX,fal.run,Grok
+HOST-SUFFIX,fireworks.ai,Grok
+HOST-SUFFIX,groq.com,Grok
+HOST-SUFFIX,hf.co,Grok
+HOST-SUFFIX,hf.space,Grok
+HOST-SUFFIX,huggingface.co,Grok
+HOST-SUFFIX,jina.ai,Grok
+HOST-SUFFIX,langchain.com,Grok
+HOST-SUFFIX,langfuse.com,Grok
+HOST-SUFFIX,langsmith.com,Grok
+HOST-SUFFIX,lepton.ai,Grok
+HOST-SUFFIX,lmstudio.ai,Grok
+HOST-SUFFIX,modal.com,Grok
+HOST-SUFFIX,nousresearch.com,Grok
+HOST-SUFFIX,novita.ai,Grok
+HOST-SUFFIX,nscale.com,Grok
+HOST-SUFFIX,ollama.com,Grok
+HOST-SUFFIX,openrouter.ai,Grok
+HOST-SUFFIX,openwebui.com,Grok
+HOST-SUFFIX,pinecone.io,Grok
+HOST-SUFFIX,replicate.com,Grok
+HOST-SUFFIX,replicate.delivery,Grok
+HOST-SUFFIX,sambanova.ai,Grok
+HOST-SUFFIX,together.ai,Grok
+HOST,api.cohere.ai,Grok
+HOST,api.scaleway.ai,Grok
+HOST,api.together.xyz,Grok
+HOST,api.tokenfactory.nebius.com,Grok
+HOST,build.nvidia.com,Grok
+HOST,gateway.ai.cloudflare.com,Grok
+HOST,integrate.api.nvidia.com,Grok
+HOST,tokenfactory.nebius.com,Grok
+HOST-WILDCARD,bedrock-agent-runtime.*.amazonaws.com,Grok
+HOST-WILDCARD,bedrock-agent.*.amazonaws.com,Grok
+HOST-WILDCARD,bedrock-mantle.*.api.aws,Grok
+HOST-WILDCARD,bedrock-runtime.*.amazonaws.com,Grok
+HOST-WILDCARD,bedrock-runtime.*.api.aws,Grok
+HOST-WILDCARD,bedrock.*.amazonaws.com,Grok
+
+# Image / video / audio generation
+HOST-SUFFIX,assemblyai.com,Grok
+HOST-SUFFIX,bfl.ai,Grok
+HOST-SUFFIX,clipdrop.co,Grok
+HOST-SUFFIX,comfy.com,Grok
+HOST-SUFFIX,comfy.org,Grok
+HOST-SUFFIX,d-id.com,Grok
+HOST-SUFFIX,deepgram.com,Grok
+HOST-SUFFIX,descript.com,Grok
+HOST-SUFFIX,dreamstudio.ai,Grok
+HOST-SUFFIX,elevencdn.com,Grok
+HOST-SUFFIX,elevenlabs.io,Grok
+HOST-SUFFIX,hedra.com,Grok
+HOST-SUFFIX,heygen.com,Grok
+HOST-SUFFIX,higgsfield.ai,Grok
+HOST-SUFFIX,ideogram.ai,Grok
+HOST-SUFFIX,krea.ai,Grok
+HOST-SUFFIX,leonardo.ai,Grok
+HOST-SUFFIX,ltx.io,Grok
+HOST-SUFFIX,ltx.studio,Grok
+HOST-SUFFIX,lumalabs.ai,Grok
+HOST-SUFFIX,magnific.com,Grok
+HOST-SUFFIX,midjourney.com,Grok
+HOST-SUFFIX,nightcafe.studio,Grok
+HOST-SUFFIX,openart.ai,Grok
+HOST-SUFFIX,photoroom.com,Grok
+HOST-SUFFIX,pika.art,Grok
+HOST-SUFFIX,recraft.ai,Grok
+HOST-SUFFIX,remove.bg,Grok
+HOST-SUFFIX,runwayml.com,Grok
+HOST-SUFFIX,stability.ai,Grok
+HOST-SUFFIX,stableaudio.com,Grok
+HOST-SUFFIX,suno.ai,Grok
+HOST-SUFFIX,suno.com,Grok
+HOST-SUFFIX,synthesia.io,Grok
+HOST-SUFFIX,udio.com,Grok
+HOST,firefly-api.adobe.io,Grok
+HOST,firefly.adobe.com,Grok
+HOST,storage.cdn-luma.com,Grok
+
+# Writing / translation / meetings / presentations
+HOST-SUFFIX,anyword.com,Grok
+HOST-SUFFIX,beautiful.ai,Grok
+HOST-SUFFIX,copy.ai,Grok
+HOST-SUFFIX,deepl.com,Grok
+HOST-SUFFIX,fathom.video,Grok
+HOST-SUFFIX,fireflies.ai,Grok
+HOST-SUFFIX,gamma.app,Grok
+HOST-SUFFIX,grammarly.com,Grok
+HOST-SUFFIX,jasper.ai,Grok
+HOST-SUFFIX,napkin.ai,Grok
+HOST-SUFFIX,otter.ai,Grok
+HOST-SUFFIX,quillbot.com,Grok
+HOST-SUFFIX,tldv.io,Grok
+HOST-SUFFIX,wordtune.com,Grok
+HOST-SUFFIX,writesonic.com,Grok

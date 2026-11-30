@@ -50,14 +50,14 @@ Policy used by this list:
 
 ## International AI proxy routing
 
-The `grok.list` subscription covers Grok, ChatGPT, Codex, Claude, Gemini,
+The `ai.list` subscription covers Grok, ChatGPT, Codex, Claude, Gemini,
 NotebookLM, Microsoft Copilot, GitHub Copilot, Cursor, Perplexity, and other
 international AI services for search, coding, media generation, and model APIs.
 
 Recommended Quantumult X `[filter_remote]` entry
 
 ```text
-https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/grok.list, tag=Grok, force-policy=Grok, update-interval=86400, enabled=true
+https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/ai.list, tag=海外 AI, force-policy=Grok, update-interval=86400, enabled=true
 ```
 
 The default policy is `Grok`. Set `force-policy` to your AI policy name to use
@@ -70,4 +70,6 @@ this subscription. Review Quantumult X's request log for any feature that
 also connects to a shared sign-in or asset domain.
 
 Sources include [ddgksf2013's AI rules](https://ddgksf2013.top/filter/Ai.yaml) and
-the provider documentation linked in `grok.list`.
+the provider documentation linked in `ai.list`.
+
+The previous [`grok.list`](grok.list) URL mirrors `ai.list` for existing subscribers.
