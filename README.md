@@ -48,26 +48,26 @@ Policy used by this list:
 
 - `OpenAI`
 
-## xAI / Grok proxy routing
+## International AI proxy routing
 
-Subscription URL:
+The `grok.list` subscription covers Grok, ChatGPT, Codex, Claude, Gemini,
+NotebookLM, Microsoft Copilot, GitHub Copilot, Cursor, Perplexity, and other
+international AI services for search, coding, media generation, and model APIs.
 
-```text
-https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/grok.list
-```
-
-Recommended Quantumult X `[filter_remote]` entry:
+Recommended Quantumult X `[filter_remote]` entry
 
 ```text
-https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/grok.list, tag=Grok, force-policy=Grok, update-interval=86400, opt-parser=true, enabled=true
+https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/grok.list, tag=Grok, force-policy=Grok, update-interval=86400, enabled=true
 ```
 
-This list routes Grok / xAI product hosts through a dedicated `Grok` policy.
-If Grok should share an existing AI or OpenAI policy group, change
-`force-policy=Grok` to that policy name.
-It does not include x.com or twitter.com, so general X/Twitter traffic stays
-on its existing policy.
+The default policy is `Grok`. Set `force-policy` to your AI policy name to use
+another group. If `openai-codex.list` or another overlapping subscription is
+enabled, assign the same policy to both resources or disable the duplicate.
 
-Policy used by this list:
+The list matches shared cloud services by product host or service pattern. It
+covers the Grok subdomain on X and keeps general X/Twitter traffic outside
+this subscription. Review Quantumult X's request log for any feature that
+also connects to a shared sign-in or asset domain.
 
-- `Grok`
+Sources include [ddgksf2013's AI rules](https://ddgksf2013.top/filter/Ai.yaml) and
+the provider documentation linked in `grok.list`.
