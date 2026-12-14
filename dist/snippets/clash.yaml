@@ -1,0 +1,19 @@
+rule-providers:
+  chill-ibkr-trading:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ibkr-trading.yaml
+    path: ./ruleset/chill-ibkr-trading.yaml
+    interval: 86400
+  chill-ai:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai.yaml
+    path: ./ruleset/chill-ai.yaml
+    interval: 86400
+
+rules:
+  - 'RULE-SET,chill-ibkr-trading,DIRECT'
+  - 'RULE-SET,chill-ai,Grok'
