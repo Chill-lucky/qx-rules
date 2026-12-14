@@ -159,11 +159,22 @@ def _collect(group, cache):
 
 
 def _overlaps(groups):
-    """Find shared rules and hosts covered by another group's parent suffix."""
+    """Find identical rules, parent domain suffixes and containing networks."""
     owners = {}
     for group in groups:
         for rule in group["rules"]:
             owners.setdefault(rule, set()).add(group["id"])
+    # Two CIDR blocks overlap only when one contains the other. Index
+    # observed prefix lengths so a large feed needs no pairwise comparisons.
+    networks = {4: {}, 6: {}}
+    ranges = {}
+    for rule, ids in owners.items():
+        if rule.startswith(("IP-CIDR,", "IP-CIDR6,")):
+            net = ipaddress.ip_network(rule.split(",")[1])
+            shift = net.max_prefixlen - net.prefixlen
+            address = int(net.network_address)
+            ranges[rule] = net.version, address, shift
+            networks[net.version].setdefault(shift, {})[address >> shift] = ids
     conflicts = []
     for rule, ids in owners.items():
         kind, value = rule.split(",")
@@ -172,6 +183,11 @@ def _overlaps(groups):
             labels = value.split(".")
             for index in range(len(labels) - 1):
                 matched.update(owners.get("DOMAIN-SUFFIX," + ".".join(labels[index:]), ()))
+        elif rule in ranges:
+            family, address, shift = ranges[rule]
+            for parent, by_prefix in networks[family].items():
+                if parent > shift:
+                    matched.update(by_prefix.get(address >> parent, ()))
         if len(matched) > 1:
             conflicts.append({"rule": rule, "groups": [g["id"] for g in groups if g["id"] in matched]})
     return conflicts
