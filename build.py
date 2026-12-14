@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import cores
-from compiler import LEGACY, build
+from compiler import LEGACY, _label, build
 
 ROOT = Path(__file__).resolve().parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "Chill-lucky/qx-rules")
@@ -85,8 +85,18 @@ def subscriptions(config, repo=REPO, report=None):
             f"      policy: '{policy}'",
             "      update_interval: 86400",
         ])
+    final = config.get("final_policy", "")
+    if final != "":
+        _label(final)
+        parts["qx"].extend(["", "[filter_local]", f"final,{final}"])
+        parts["loon"].extend(["", "[Rule]", f"FINAL,{final}"])
+        for name in ("surge", "shadowrocket"):
+            parts[name].append(f"FINAL,{final}")
+        for name in ("clash", "stash"):
+            parts[name].append(f"  - 'MATCH,{final}'")
+        parts["egern"].extend(["  - default:", f"      policy: '{final}'"])
     snippets = {key: "\n".join(lines) + "\n" for key, lines in parts.items()}
-    snippets.update(cores.snippets(active, base))
+    snippets.update(cores.snippets(active, base, final))
     return links, snippets
 
 
@@ -104,7 +114,7 @@ def render(config, previous=None, repo=REPO):
     files, report = build(config, before)
     ids = {g["id"] for g in config["groups"]}
     if not set(LEGACY).issubset(ids):
-        raise ValueError("请保留兼容订阅所需的 ai、ibkr-trading 和 openai-codex 分类，可关闭片段引用")
+        raise ValueError("请保留现有 IBKR 订阅所需的 ibkr-trading 分类，可关闭片段引用")
     for slug in before.keys() - ids:
         report.setdefault("deleted", {})[slug] = before[slug]
     _, snippets = subscriptions(config, repo, report)

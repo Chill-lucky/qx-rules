@@ -10,9 +10,72 @@
       },
       {
         "type": "remote",
-        "tag": "chill-ai",
+        "tag": "chill-adblock",
         "format": "source",
-        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai.json",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/adblock.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-global-ai",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/global-ai.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-youtube",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/youtube.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-github",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/github.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-media-metadata",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/media-metadata.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-google",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/google.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-telegram",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/telegram.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-local",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/local.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-china",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/china.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-china-ip",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/china-ip.json",
         "update_interval": "24h"
       }
     ],
@@ -23,10 +86,55 @@
         "outbound": "direct"
       },
       {
-        "rule_set": "chill-ai",
+        "rule_set": "chill-adblock",
+        "action": "reject"
+      },
+      {
+        "rule_set": "chill-global-ai",
         "action": "route",
-        "outbound": "Grok"
+        "outbound": "GPT"
+      },
+      {
+        "rule_set": "chill-youtube",
+        "action": "route",
+        "outbound": "国际媒体"
+      },
+      {
+        "rule_set": "chill-github",
+        "action": "route",
+        "outbound": "美国节点"
+      },
+      {
+        "rule_set": "chill-media-metadata",
+        "action": "route",
+        "outbound": "全球加速"
+      },
+      {
+        "rule_set": "chill-google",
+        "action": "route",
+        "outbound": "全球加速"
+      },
+      {
+        "rule_set": "chill-telegram",
+        "action": "route",
+        "outbound": "全球加速"
+      },
+      {
+        "rule_set": "chill-local",
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "chill-china",
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "chill-china-ip",
+        "action": "route",
+        "outbound": "direct"
       }
-    ]
+    ],
+    "final": "兜底分流"
   }
 }

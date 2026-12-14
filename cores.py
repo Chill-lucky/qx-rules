@@ -78,7 +78,7 @@ def export(slug, rules):
     return files
 
 
-def snippets(groups, base):
+def snippets(groups, base, final=""):
     """Use the enabled groups in order, after source merging and exclusions."""
     remote = []
     routes = []
@@ -104,7 +104,15 @@ def snippets(groups, base):
                 reference = f"ext:{slug}.{category}.dat:{slug.upper()}"
                 v2ray.append({"type": "field", key: [reference], "outboundTag": outbound})
 
+    sing_route = {"rule_set": remote, "rules": routes}
+    if final:
+        outbound = {"DIRECT": "direct", "REJECT": "block"}.get(final.upper(), final)
+        if final.upper() == "REJECT":
+            routes.append({"network": ["tcp", "udp"], "action": "reject"})
+        else:
+            sing_route["final"] = outbound
+        v2ray.append({"type": "field", "network": "tcp,udp", "outboundTag": outbound})
     return {
-        "singbox": _json({"route": {"rule_set": remote, "rules": routes}}),
+        "singbox": _json({"route": sing_route}),
         "v2ray": _json({"routing": {"rules": v2ray}}),
     }

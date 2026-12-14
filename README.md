@@ -1,108 +1,61 @@
-# QX Rules · 多端分流
+# 多端分流规则
 
-在 [rules.json](rules.json) 维护一份分流规则，自动生成下表中 9 种客户端和内核的规则集及配置片段。已有 QX 用户可以继续使用原来的订阅地址。`grok.list` 和 `ai.list` 指向相同内容，订阅其中一份即可。
+在 [rules.json](rules.json) 维护分类、策略与上游，生成九种客户端及内核的[分流配置](dist/snippets/)。[最近变更](dist/report.json) · [自动构建](https://github.com/Chill-lucky/qx-rules/actions/workflows/rules.yml)
 
-### 接入客户端
+## 首次接入或从旧版迁移
 
-下面的文件是配置片段。将里面的条目合并进当前配置的同名区域，保留客户端原有的节点、策略组、DNS 和兜底规则。预设将 IBKR / 嘉信设为 `DIRECT`，海外 AI 指向 `Grok`。使用其他策略组时请按本机名称调整。OpenAI / Codex 专项与海外 AI 有重叠，作为可选订阅提供。
+1. 先备份原配置。复制下方对应客户端的分流片段，保留自己的节点、DNS 和其他设置。各客户端必须已有表中的策略组或出站标签，否则把片段中的名称换成本机对应名称。QX 也可给分类单独指定 `force-policy`。
+2. 删除旧的 `ai.list`、`grok.list`、`openai-codex.list` 及旧版 AI 分类引用，改订阅新的 `global-ai`。原 [IBKR 直连订阅](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/ibkr-trading.list) 继续有效，同一分类只需一份。检查其他来源的旧规则，尤其是本地 AI 固定 IP 和宽泛代理规则。
+3. 按片段顺序合并各分类。保留需要的个人例外，确保只有一条最终规则，放在末尾。刷新远程资源后检查命中记录。域名或网段变化随订阅更新，改变分类、顺序或策略名后需重新合并片段。
+
+## 默认顺序
+
+| 分类 | 策略 | 覆盖范围 |
+| --- | --- | --- |
+| IBKR / 嘉信 | DIRECT | 原有 21 条直连规则与订阅地址保持不变 |
+| 去广告 | REJECT | 拦截独立广告域名及部分跟踪请求，优先于 YouTube、Google 和国内站点 |
+| 国际 AI | GPT | ChatGPT、Codex、Claude、Gemini、NotebookLM、Grok、Perplexity、Copilot、Cursor、OpenRouter 等 |
+| YouTube / Music | 国际媒体 | 播放、音乐、缩略图、嵌入与专用 API |
+| GitHub | 美国节点 | 仓库、API、Raw、Release、Pages、GHCR |
+| 媒体刮削 | 全球加速 | TMDB、TVDB、IMDb、Fanart、Trakt、Plex 元数据、字幕、音乐与动漫资料 |
+| Google | 全球加速 | 搜索、账号、Gmail、Drive、Play、地图和公共资源 |
+| Telegram | 全球加速 | 网站、客户端、短链、API 及[官方双栈网段](https://core.telegram.org/resources/cidr.txt) |
+| 局域网 / 本机 | DIRECT | 本机、内网、组播、Plex 本地发现和常用路由器域名 |
+| 国内网站 | DIRECT | 国内站点及豆瓣、Bangumi 等资料来源 |
+| 国内网段 | DIRECT | 中国大陆 IPv4 / IPv6 网段 |
+| 最终匹配 | 兜底分流 | 未被前面规则匹配的流量 |
+
+AI 的专用子域先于 Google 和 GitHub 通用后缀。同一域名下不同 URL 的流量无法靠域名规则拆分。建议为 GPT 选择稳定的可用节点。若媒体刮削运行在 NAS 上，请确保 NAS 的请求也经过对应分流。
+
+去广告采用域名拦截，不需要安装 HTTPS 证书。保留 YouTube 的播放域名，无法保证去除[与正片共用域名的广告](https://adguard-dns.io/en/blog/dns-content-blocking-at-scale.html)。遇到误拦，在「上游与排除」中排除实际命中的规则，重新发布后刷新订阅。排除精确域名不能抵消仍然存在的父级后缀规则。
+
+## 客户端配置片段
 
 | 客户端 | 可复制的配置片段 | 接入位置 |
 | --- | --- | --- |
-| Quantumult X | [qx.conf](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/qx.conf) | 合并到 `[filter_remote]`。清单内含策略，已有的 `force-policy` 会覆盖它。 |
-| Loon | [loon.conf](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/loon.conf) | 合并到 `[Remote Rule]`，检查 `policy` 并开启资源自动更新。通配符需要 build 1008 及以上版本。 |
+| Quantumult X | [qx.conf](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/qx.conf) | 分别合并 `[filter_remote]` 和 `[filter_local]`。原有 `force-policy` 会覆盖清单内的策略。 |
+| Loon | [loon.conf](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/loon.conf) | 合并到 `[Remote Rule]`，检查 `policy`，开启资源自动更新。将 `FINAL` 放在 `[Rule]` 末尾。 |
 | Clash / Mihomo | [clash.yaml](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/clash.yaml) | 合并 `rule-providers`，将 `RULE-SET` 条目放在相关宽泛规则及 `MATCH` 之前。推荐 Mihomo 1.19.13 及以上版本。 |
-| Surge | [surge.conf](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/surge.conf) | 合并到 `[Rule]`，放在 `FINAL` 之前，刷新间隔为 24 小时。 |
-| Shadowrocket | [shadowrocket.conf](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/shadowrocket.conf) | 合并到 `[Rule]`，放在 `FINAL` 之前，并开启规则集自动更新。 |
+| Surge | [surge.conf](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/surge.conf) | 合并到 `[Rule]`，只保留一个 `FINAL`，刷新间隔为 24 小时。 |
+| Shadowrocket | [shadowrocket.conf](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/shadowrocket.conf) | 合并到 `[Rule]`，只保留一个 `FINAL`，并开启规则集自动更新。 |
 | Stash | [stash.yaml](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/stash.yaml) | 合并 `rule-providers` 和 `rules`，保留 `classical` 和 `text` 设置，将规则放在 `MATCH` 之前。 |
 | Egern | [egern.yaml](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/egern.yaml) | 将 `rule_set` 条目合并到 `rules`，放在兜底规则前。 |
 | sing-box | [singbox.json](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/singbox.json) | 使用 1.11 及以上版本。合并 `route.rule_set` 和 `route.rules`，核对 `direct` 等出站标签。远程 JSON 每 24 小时刷新。 |
 | V2Ray | [v2ray.json](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/snippets/v2ray.json) | 按片段中的文件名下载 [.dat 数据文件](dist/v2ray/) 到 V2Ray 资源目录。合并 `routing.rules` 并核对 `outboundTag`。 |
 
-前 8 种客户端的域名和网段随订阅刷新生效。V2Ray 使用[本地扩展数据文件](https://www.v2fly.org/config/routing.html)，自动下载取决于所用客户端。更新文件后请重新加载内核。某个分类首次加入或移除全部域名或 IP 时，请同步检查该分类引用的 `.geosite.dat` 和 `.geoip.dat` 文件。
+前八种可按客户端设置刷新远程规则。V2Ray 使用[本地扩展数据](https://www.v2fly.org/config/routing.html)，更新对应 `.dat` 后重新加载内核。自动下载取决于客户端。首次增加或移除某一类域名、网段时也请检查数据文件引用。
 
-新增、删除、启停分类，调整优先级或更换策略组后，再次合并相应的配置片段。各客户端的本地规则也会影响匹配结果。
+## 本机管理与定时更新
 
-### 管理规则
+使用 Python 3.9+、Git 和已登录仓库所有者账号的 GitHub CLI。在仓库根目录运行 `python3 server.py --open`，页面仅监听 `127.0.0.1:17863`。默认仓库为 `Chill-lucky/qx-rules`，复刻后可通过 `GITHUB_REPOSITORY` 指定自己的仓库。
 
-使用 Python 3.9+、Git 和已登录仓库所有者账号的 GitHub CLI，在仓库根目录运行 `python3 server.py --open`。管理页面仅监听本机 `127.0.0.1:17863`。默认仓库为 `Chill-lucky/qx-rules`，复刻后可通过 `GITHUB_REPOSITORY` 设置自己的 `用户名/仓库名`。
+- 「分流规则」编辑手工条目，切换「合并预览」可查询上游条目。「分类与策略」可更改顺序、策略名和兜底策略。
+- 「保存草稿」只写本机。核对「规则检查」和「变更记录」后点「发布到 GitHub」。仓库公开，只填写可公开的域名、网段和上游链接。请勿上传私人配置、机场订阅或令牌。
+- GitHub Actions 在规则源或编译器变动时构建，并计划在每天北京时间 06:17 重新拉取已启用的上游。上游读取或校验失败时继续保留上次生成的文件。手工分类只随手动更新变化。
+- 本机可执行 `python3 -B -m unittest test_exports` 进行离线测试，执行 `python3 -B build.py` 联网重建。单个分类去重和排除后统一导出，各客户端的本地规则、DNS 和缓存会影响最终命中。
 
-1. 在「分流规则」里增删域名和 IP，或在「分类与策略」设置顺序、策略和配置片段中的分类。单独的订阅链接会一直生成，直至删除相应分类。
-2. 在「上游与排除」按需启用公开 GitHub Raw 清单。支持纯域名、CIDR、两列规则、QX 清单及每行一条的简单 `payload` 列表。纯域名按完整域名匹配，`+.` 前缀按域名后缀匹配。排除项按规则类型与内容精确匹配，适用于合并后的清单。
-3. 「保存草稿」只写入本机。检查「变更记录」和「规则检查」，再点「发布到 GitHub」。发布会将规则源、上游链接和九端产物一同写入公开仓库，只适合放可公开的内容。
-4. 在「订阅配置」按客户端复制片段或单条链接。需要载入其他设备发布的版本时，使用顶部的同步按钮。
+## 规则来源
 
-[GitHub Actions](https://github.com/Chill-lucky/qx-rules/actions/workflows/rules.yml) 在规则源变动时构建，每天北京时间 06:17 另有一次定时任务，拉取已启用的上游。若上游不可用、内容无法识别或分类为空，构建会停止并保留上次发布的清单。可以通过 [变更报告](dist/report.json) 和 [提交历史](https://github.com/Chill-lucky/qx-rules/commits/main/) 核对增删。需要手工维护时请编辑 `rules.json`，构建会重新生成 `dist/` 和根目录下的兼容订阅。
+[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo) 提供 AI 专项、YouTube、广告、国内站点和国内网段上游。派生清单经过格式转换、合并、去重和排除，保留原数据的[许可文件](third_party/MetaCubeX-GPL-3.0.txt)。使用的上游地址和排除项见 [rules.json](rules.json)。Telegram 地址段取自[官方清单](https://core.telegram.org/resources/cidr.txt)。
 
-## 早期 QX 订阅说明
-
-## IBKR / thinkorswim direct routing
-
-Subscription URL:
-
-```text
-https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/ibkr-trading.list
-```
-
-This list is optimized for mainland China users who want IBKR / thinkorswim / Schwab related traffic to bypass proxy rules.
-
-Policy used by this list:
-
-- `DIRECT`
-
-## OpenAI Codex / ChatGPT / Gemini proxy routing
-
-Subscription URL:
-
-```text
-https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/openai-codex.list
-```
-
-Recommended Quantumult X `[filter_remote]` entry:
-
-```text
-https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/openai-codex.list, tag=🤖 OpenAI & Gemini, force-policy=OpenAI, update-interval=86400, opt-parser=true, enabled=true
-```
-
-This list keeps Codex model streaming, secure WebSocket traffic, authentication,
-static assets, uploads, Google Gemini, and required shared dependencies on the
-same proxy path.
-It is intended for profiles that already define an `OpenAI` policy group.
-It includes OpenAI's current published network destinations plus dedicated
-legacy, CAPTCHA, CDN, asset, and LiveKit compatibility hosts. It intentionally
-excludes volatile IP/ASN rules and broad shared-service suffixes that could
-reroute unrelated apps.
-
-This list can replace existing generic OpenAI and Gemini remote filters. After
-updating remote resources, disable the old filters, restart ChatGPT/Codex and
-Gemini, and verify sign-in, model streaming, file uploads, and voice before
-removing the old entries.
-
-Policy used by this list:
-
-- `OpenAI`
-
-## International AI proxy routing
-
-The `ai.list` subscription covers Grok, ChatGPT, Codex, Claude, Gemini,
-NotebookLM, Microsoft Copilot, GitHub Copilot, Cursor, Perplexity, and other
-international AI services for search, coding, media generation, and model APIs.
-
-Recommended Quantumult X `[filter_remote]` entry
-
-```text
-https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/ai.list, tag=海外 AI, force-policy=Grok, update-interval=86400, enabled=true
-```
-
-The default policy is `Grok`. Set `force-policy` to your AI policy name to use
-another group. If `openai-codex.list` or another overlapping subscription is
-enabled, assign the same policy to both resources or disable the duplicate.
-
-The list matches shared cloud services by product host or service pattern. It
-covers the Grok subdomain on X and keeps general X/Twitter traffic outside
-this subscription. Review Quantumult X's request log for any feature that
-also connects to a shared sign-in or asset domain.
-
-Sources include [ddgksf2013's AI rules](https://ddgksf2013.top/filter/Ai.yaml) and
-the provider documentation linked in `ai.list`.
-
-The previous [`grok.list`](grok.list) URL mirrors `ai.list` for existing subscribers.
+专项规则核对资料包括 [OpenAI 网络要求](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)、[Claude Code 网络要求](https://code.claude.com/docs/en/network-config)、[Gemini API](https://ai.google.dev/gemini-api/docs/quickstart)、[GitHub Copilot 服务地址](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)、[GitHub 服务地址](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)、[Jellyfin 元数据](https://jellyfin.org/docs/general/server/metadata/) 和 [TMDB 图片服务](https://developer.themoviedb.org/docs/image-basics)。

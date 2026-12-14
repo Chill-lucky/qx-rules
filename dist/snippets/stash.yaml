@@ -4,12 +4,67 @@ rule-providers:
     format: text
     url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/ibkr-trading.list
     interval: 86400
-  chill-ai:
+  chill-adblock:
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/ai.list
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/adblock.list
+    interval: 86400
+  chill-global-ai:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/global-ai.list
+    interval: 86400
+  chill-youtube:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/youtube.list
+    interval: 86400
+  chill-github:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/github.list
+    interval: 86400
+  chill-media-metadata:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/media-metadata.list
+    interval: 86400
+  chill-google:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/google.list
+    interval: 86400
+  chill-telegram:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/telegram.list
+    interval: 86400
+  chill-local:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/local.list
+    interval: 86400
+  chill-china:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/china.list
+    interval: 86400
+  chill-china-ip:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/china-ip.list
     interval: 86400
 
 rules:
   - 'RULE-SET,chill-ibkr-trading,DIRECT'
-  - 'RULE-SET,chill-ai,Grok'
+  - 'RULE-SET,chill-adblock,REJECT'
+  - 'RULE-SET,chill-global-ai,GPT'
+  - 'RULE-SET,chill-youtube,国际媒体'
+  - 'RULE-SET,chill-github,美国节点'
+  - 'RULE-SET,chill-media-metadata,全球加速'
+  - 'RULE-SET,chill-google,全球加速'
+  - 'RULE-SET,chill-telegram,全球加速'
+  - 'RULE-SET,chill-local,DIRECT'
+  - 'RULE-SET,chill-china,DIRECT'
+  - 'RULE-SET,chill-china-ip,DIRECT'
+  - 'MATCH,兜底分流'

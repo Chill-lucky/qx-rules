@@ -4,6 +4,44 @@ rules:
       policy: 'DIRECT'
       update_interval: 86400
   - rule_set:
-      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai.yaml'
-      policy: 'Grok'
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/adblock.yaml'
+      policy: 'REJECT'
       update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/global-ai.yaml'
+      policy: 'GPT'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/youtube.yaml'
+      policy: '国际媒体'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/github.yaml'
+      policy: '美国节点'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/media-metadata.yaml'
+      policy: '全球加速'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/google.yaml'
+      policy: '全球加速'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/telegram.yaml'
+      policy: '全球加速'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/local.yaml'
+      policy: 'DIRECT'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/china.yaml'
+      policy: 'DIRECT'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/china-ip.yaml'
+      policy: 'DIRECT'
+      update_interval: 86400
+  - default:
+      policy: '兜底分流'

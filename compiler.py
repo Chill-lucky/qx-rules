@@ -3,6 +3,7 @@
 import ipaddress
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, build_opener
@@ -19,11 +20,8 @@ QX_TYPES = {
     "IP-CIDR6": "IP6-CIDR",
 }
 ALIASES = {value: key for key, value in QX_TYPES.items()}
-LEGACY = {
-    "ai": ("ai", "grok"),
-    "ibkr-trading": ("ibkr-trading",),
-    "openai-codex": ("openai-codex",),
-}
+LEGACY = {"ibkr-trading": ("ibkr-trading",)}
+TELEGRAM_CIDR = "https://core.telegram.org/resources/cidr.txt"
 MAX_SOURCE_BYTES = 2 * 1024 * 1024
 RAW_URL = re.compile(
     r"https://raw\.githubusercontent\.com/[\w.-]+/[\w.-]+/[\w.-]+/[\w.!+@/-]+", re.ASCII
@@ -63,7 +61,7 @@ def canonical(line):
         wildcard = kind == "DOMAIN-WILDCARD"
         label_pattern = r"[a-z0-9_*?-]{1,63}" if wildcard else r"[a-z0-9_-]{1,63}"
         labels = value.split(".")
-        if (len(value) > 253 or len(labels) < 2 or labels[-1].isdigit()
+        if (len(value) > 253 or (len(labels) < 2 and kind != "DOMAIN-SUFFIX") or labels[-1].isdigit()
                 or any(not re.fullmatch(label_pattern, label) or label.startswith("-")
                        or label.endswith("-") for label in labels)
                 or (wildcard and not any(c in value for c in "*?"))):
@@ -134,30 +132,56 @@ def _label(value):
     return value
 
 
-def _collect(group, cache):
+def _urls(group):
     if not all(isinstance(group.get(k, []), list) for k in ("rules", "exclude", "sources")):
         raise ValueError("规则、排除项和上游应为列表")
-    rules = [canonical(item) for item in group.get("rules", [])]
-    exclude = {canonical(item) for item in group.get("exclude", [])}
     for source in group.get("sources", []):
         if not isinstance(source, dict) or not isinstance(source.get("enabled"), bool):
             raise ValueError("上游格式或开关无效")
         url = source.get("url")
-        if (not isinstance(url, str) or len(url) > 1024 or not RAW_URL.fullmatch(url)
+        if (not isinstance(url, str) or len(url) > 1024 or not (RAW_URL.fullmatch(url) or url == TELEGRAM_CIDR)
                 or any(part in ("", ".", "..") for part in url[8:].split("/"))
                 or re.search(r"(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]{12,}", url)):
-            raise ValueError("仅接受无凭证、无查询参数的 GitHub Raw HTTPS 文件地址")
+            raise ValueError("仅接受无凭证的 GitHub Raw 文件或 Telegram 官方 CIDR 清单")
         if source["enabled"]:
-            if url not in cache:
-                if len(cache) >= 20:
-                    raise ValueError("最多同时读取 20 个上游")
-                cache[url] = _source_rules(_download(url))
-            rules.extend(cache[url])
+            yield url
+
+
+def _fetch(url):
+    try:
+        rules = _source_rules(_download(url))
+        if url == TELEGRAM_CIDR:
+            versions = {r.split(",")[0] for r in rules}
+            if versions != {"IP-CIDR", "IP-CIDR6"}:
+                raise ValueError("Telegram 上游缺少 IPv4 或 IPv6 网段")
+        return rules
+    except ValueError as exc:
+        raise ValueError(f"{url.rsplit('/', 1)[-1]} · {exc}") from None
+
+
+def _collect(group, cache):
+    rules = [canonical(item) for item in group.get("rules", [])]
+    exclude = {canonical(item) for item in group.get("exclude", [])}
+    for url in _urls(group):
+        rules.extend(cache[url])
     unique = dict.fromkeys(rules)
     included = [line for line in unique if line not in exclude]
     if not included:
         raise ValueError("分类没有有效规则，请添加规则或检查排除项")
-    return included, len(rules) - len(unique), len(unique) - len(included)
+    excluded = len(unique) - len(included)
+    if group["id"] not in LEGACY:
+        # Eliminate subdomains already covered by a suffix in this same
+        # category. Never collapse across policies or touch the original IBKR list.
+        suffixes = {r.split(",", 1)[1] for r in included if r.startswith("DOMAIN-SUFFIX,")}
+        def redundant(rule):
+            kind, value = rule.split(",", 1)
+            if kind not in ("DOMAIN", "DOMAIN-SUFFIX"):
+                return False
+            labels = value.split(".")
+            start = 1 if kind == "DOMAIN-SUFFIX" else 0
+            return any(".".join(labels[i:]) in suffixes for i in range(start, len(labels)))
+        included = [r for r in included if not redundant(r)]
+    return included, len(rules) - excluded - len(included), excluded
 
 
 def _overlaps(groups):
@@ -191,7 +215,9 @@ def _overlaps(groups):
                 if parent > shift:
                     matched.update(by_prefix.get(address >> parent, ()))
         if len(matched) > 1:
-            conflicts.append({"rule": rule, "groups": [g["id"] for g in groups if g["id"] in matched]})
+            priority = [g["id"] for g in groups if g["id"] in matched]
+            conflicts.append({"rule": rule, "groups": priority,
+                              "ordered": len(ids) == 1 and priority[0] in ids})
     return conflicts
 
 
@@ -245,7 +271,13 @@ def build(config, previous=None):
     if not isinstance(groups, list) or not 1 <= len(groups) <= 100:
         raise ValueError("请配置 1 至 100 个分类")
     ids = set()
-    cache = {}
+    if not all(isinstance(g, dict) for g in groups):
+        raise ValueError("分类格式无效")
+    urls = list(dict.fromkeys(url for g in groups for url in _urls(g)))
+    if len(urls) > 20:
+        raise ValueError("最多同时读取 20 个上游")
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        cache = dict(zip(urls, pool.map(_fetch, urls)))
     files = {}
     reports = []
     for group in groups:

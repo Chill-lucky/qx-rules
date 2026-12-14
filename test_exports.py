@@ -24,8 +24,8 @@ class ExportTests(unittest.TestCase):
             "DOMAIN-WILDCARD,*.v?.example.com", "IP-CIDR,192.0.2.0/24", "IP-CIDR6,2001:db8::/32",
         ]
         self.config = {"groups": [
-            group("ai", "DIRECT", ["DOMAIN,one.example.org"]),
-            group("openai-codex", "Optional", ["DOMAIN,two.example.org"], enabled=False),
+            group("global-ai", "DIRECT", ["DOMAIN,one.example.org"]),
+            group("optional", "Optional", ["DOMAIN,two.example.org"], enabled=False),
             group("ibkr-trading", "REJECT", ["IP-CIDR,198.51.100.0/24"]),
             group("mixed", "Test", self.mixed),
         ]}
@@ -63,6 +63,40 @@ class ExportTests(unittest.TestCase):
         rules = json.loads(self.files["dist/singbox/mixed.json"])["rules"]
         self.assertIn({"ip_cidr": ["192.0.2.0/24", "2001:db8::/32"]}, rules)
         self.assertIn({"domain_regex": [r"^.*\.v.\.example\.com$"]}, rules)
+
+    def test_fallback_and_priority(self):
+        self.config["final_policy"] = "兜底分流"
+        self.config["groups"].append(group("general", "Test", ["DOMAIN-SUFFIX,example.org"]))
+        files, report = render(self.config)
+        self.assertTrue(all(c["ordered"] for c in report["conflicts"]))
+        def snippet(key):
+            return files["dist/snippets/" + SNIPPETS[key]]
+        for key in SNIPPETS:
+            self.assertEqual(snippet(key).count("兜底分流"), 1, key)
+        self.assertTrue(snippet("qx").endswith("[filter_local]\nfinal,兜底分流\n"))
+        self.assertTrue(snippet("clash").endswith("'MATCH,兜底分流'\n"))
+        self.assertEqual(json.loads(snippet("singbox"))["route"]["final"], "兜底分流")
+        self.assertEqual(json.loads(snippet("v2ray"))["routing"]["rules"][-1]["network"], "tcp,udp")
+        self.config["groups"].insert(0, self.config["groups"].pop())
+        _, report = render(self.config)
+        self.assertTrue(any(not c["ordered"] for c in report["conflicts"]))
+
+    @patch("compiler._download", return_value="149.154.160.0/20\n2001:b28:f23d::/48\n")
+    def test_official_cidrs_and_same_policy_deduplication(self, download):
+        tg = group("telegram", "Test", ["DOMAIN,web.telegram.org", "DOMAIN-SUFFIX,telegram.org"])
+        source = dict(url="https://core.telegram.org/resources/cidr.txt", enabled=True)
+        tg["sources"] = [source]
+        self.config["groups"].append(tg)
+        files, report = render(self.config)
+        self.assertEqual(report["groups"][-1]["count"], 3)
+        self.assertIn("dist/v2ray/telegram.geoip.dat", files)
+        download.return_value = "149.154.160.0/20\n"
+        with self.assertRaises(ValueError):
+            render(self.config)
+        source["url"] += "?extra=1"
+        with self.assertRaises(ValueError):
+            render(self.config)
+        self.assertEqual(download.call_count, 2)
 
     def test_v2ray_separate_domain_and_ip_conditions(self):
         routes = json.loads(self.files["dist/snippets/v2ray.json"])["routing"]["rules"]

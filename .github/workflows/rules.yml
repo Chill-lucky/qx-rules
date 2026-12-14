@@ -34,7 +34,7 @@ jobs:
         run: python3 build.py
       - name: Publish all formats together
         run: |
-          git add -A -- dist ai.list grok.list openai-codex.list ibkr-trading.list
+          git add -A -- dist ibkr-trading.list
           if git diff --cached --quiet; then
             echo "No changes to publish."
             exit 0

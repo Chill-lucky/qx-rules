@@ -14,9 +14,9 @@ const clients = {
   egern:"Egern", singbox:"sing-box", v2ray:"V2Ray"
 };
 const clientHelp = {
-  qx:"合并到 [filter_remote]。清单自带策略，已有的 force-policy 会覆盖它。",
+  qx:"订阅合并到 [filter_remote]，如有兜底条目，将它放在 [filter_local] 末尾。已有的 force-policy 会覆盖清单策略。",
   clash:"合并 rule-providers 和 rules，放在兜底规则 MATCH 之前。通配符建议使用 Mihomo 1.19.13 或更新版本。",
-  loon:"合并到 [Remote Rule] 并开启资源自动更新。通配符需要 Loon build 1008 或更新版本。",
+  loon:"订阅合并到 [Remote Rule] 并开启资源自动更新。如有兜底条目，将它放在 [Rule] 末尾。通配符需要 Loon build 1008 或更新版本。",
   surge:"合并到 [Rule]，放在 FINAL 前。远程清单每 24 小时刷新。",
   shadowrocket:"合并到 [Rule]，放在 FINAL 前。请在客户端开启规则集自动更新。",
   stash:"把 rule-providers 和 rules 合并进当前配置，保留 classical 和 text 设置，规则放在 MATCH 前。",
@@ -24,7 +24,8 @@ const clientHelp = {
   singbox:"适用于 sing-box 1.11 及以上。合并 route.rule_set 和 route.rules，并核对 direct 及自定义出站标签。远程 JSON 每 24 小时刷新。",
   v2ray:"下载所选分类的 .dat 文件到 V2Ray 资源目录，合并 routing.rules 并核对出站标签。更新文件后重新加载内核，自动下载取决于客户端。"
 };
-const legacy = new Set(["ai", "ibkr-trading", "openai-codex"]);
+const legacy = new Set(["ibkr-trading"]);
+const telegramSource = "https://core.telegram.org/resources/cidr.txt";
 const paths = {
   mark:"M6 19V6m0 13c0-8 12-3 12-13 M3 8l3-3 3 3m6 0 3-3 3 3",
   rules:"M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1",
@@ -80,7 +81,10 @@ const changed = () => !!state && JSON.stringify(state.config)!==JSON.stringify(c
 const color = id => "c"+[...id].reduce((sum,c)=>sum+c.charCodeAt(0),0)%6;
 const label = id => `<span class="row"><i class="dot ${color(id)}"></i>${esc(group(id)?.name||id)}</span>`;
 const latest = () => preview||state;
-const count = id => view==="manual"?group(id).rules.length:latest().report.groups.find(g=>g.id===id)?.count||0;
+const count = id => latest().report.groups.find(g=>g.id===id)?.count||0;
+const mergeLabel = () => !preview&&changed()?"上次合并":"合并后";
+const activeOverlap = c => c.groups.filter(id=>group(id)?.enabled).length>1;
+const conflict = c => !c.ordered && activeOverlap(c);
 
 function toast(text) {
   clearTimeout(toastTimer);
@@ -167,7 +171,7 @@ function sidebar() {
   const pos=el("side-scroll")?.scrollTop||0;
   el("sidebar").innerHTML=`<div class="brand row"><div class="mark">${icon("mark",24)}</div>分流管理</div>
     <div class="side-scroll" id="side-scroll"><nav class="nav">${Object.entries(screens).map(([id,name])=>route(id,name,icon(id,18),id==="rules"?groups().reduce((n,g)=>n+count(g.id),0):"",screen===id&&(screen!=="rules"||!category))).join("")}</nav>
-    <div class="side-title spread">规则分类 ${tool("new-group","添加分类","add")}</div>
+    <div class="side-title spread">规则分类 · ${mergeLabel()} ${tool("new-group","添加分类","add")}</div>
     <nav class="nav">${groups().map(g=>route("g:"+g.id,g.name,`<i class="dot ${color(g.id)}"></i>`,count(g.id),screen==="rules"&&category===g.id)).join("")}</nav></div>
     <div class="side-bottom">${state.canPublish?"":btn("login","连接 GitHub","cloud","","fill")}
     <a href="https://github.com/${esc(state.repo)}" target="_blank" rel="noopener noreferrer">${icon("repo",15)}<span class="ellipsis grow">${esc(state.repo)}</span>${icon("external",13)}</a>
@@ -188,7 +192,8 @@ function render() {
 function rulesPage() {
   const selected=group(category);
   const total=selected?count(category):groups().reduce((n,g)=>n+count(g.id),0);
-  const sub=`${total} 条${view==="manual"?"自定义":"合并后"}规则 · ${selected?"策略 "+selected.policy+(selected.enabled?"":" · 未纳入配置片段"):groups().length+" 个分类"}`;
+  const manual=selected?selected.rules.length:groups().reduce((n,g)=>n+g.rules.length,0);
+  const sub=`自定义 ${manual} 条 · ${mergeLabel()} ${total} 条 · ${selected?"策略 "+selected.policy+(selected.enabled?"":" · 未纳入配置片段"):groups().length+" 个分类"}`;
   return heading(selected?.name||"分流规则",sub,btn("new-rule","添加规则","add","","primary"))+`
     <div class="toolbar">
       <label class="search">${icon("search")}<input id="query" type="search" placeholder="搜索域名、IP、分类或策略" aria-label="搜索规则" value="${esc(query)}"><kbd>⌘ K</kbd></label>
@@ -221,16 +226,21 @@ function table() {
   }).join("");
   el("table").innerHTML=`<div class="panel">${lines?`<table class="rules"><thead><tr><th>匹配内容</th><th>规则类型</th><th>分类</th><th>策略</th><th class="right">操作</th></tr></thead><tbody>${lines}</tbody></table>
     <div class="pager"><span>${start+1}–${Math.min(start+pageSize,rows.length)} / ${rows.length} 条</span><div class="row">
-    ${tool("prev","上一页","prev","",page===1)}${page} / ${pages}${tool("next","下一页","next","",page===pages)}</div></div>`:empty(query||kind?"没有匹配的规则":"当前分类还没有规则")}</div>`;
+    ${tool("prev","上一页","prev","",page===1)}${page} / ${pages}${tool("next","下一页","next","",page===pages)}</div></div>`:empty(query||kind?"没有匹配的规则":category&&view==="manual"&&count(category)?"暂无自定义规则，请点「合并预览」查看上游规则":"当前分类还没有规则")}</div>`;
 }
 function groupsPage() {
   return heading("分类与策略","配置片段按下方顺序生成。取消勾选后，单独的订阅链接仍然可用。",btn("new-group","添加分类","add","","primary"))+`
     <div class="panel">${groups().map((g,i)=>`<div class="spread list-item">
-      <div class="grow"><strong>${label(g.id)}</strong><div class="hint mono">${esc(g.id)} · ${g.rules.length} 条自定义</div></div>
+      <div class="grow"><strong>${label(g.id)}</strong><div class="hint mono">${esc(g.id)} · 自定义 ${g.rules.length} 条 · ${mergeLabel()} ${count(g.id)} 条</div></div>
       ${policy(g.policy)}
       <label class="row"><input type="checkbox" data-group="${esc(g.id)}" ${g.enabled?"checked":""}>纳入配置</label>
       <div class="actions">${tool("up","上移","up",g.id,!i)}${tool("down","下移","down",g.id,i===groups().length-1)}${tool("edit-group","编辑分类","edit",g.id)}${legacy.has(g.id)?"":tool("delete-group","删除分类","delete",g.id)}</div>
-    </div>`).join("")}</div>`;
+    </div>`).join("")}
+    <div class="spread list-item">
+      <div class="grow"><strong>兜底策略</strong><p class="hint">以上规则都未匹配时使用。留空可沿用客户端原有的最终规则。</p></div>
+      ${config.final_policy?policy(config.final_policy):"<small>沿用客户端</small>"}
+      ${tool("edit-final","编辑兜底策略","edit")}
+    </div></div>`;
 }
 function sourcesPage() {
   return heading("上游与排除","上游规则与自定义规则合并后，再按排除清单过滤。")+`<div class="stack">${groups().map(g=>
@@ -258,9 +268,10 @@ function linksPage() {
   const data=latest();
   const draft=changed()||state.dirty;
   const available=Object.fromEntries(Object.entries(clients).filter(([key])=>data.links[key]));
-  return heading("订阅配置","调整分类、策略或顺序后，请重新合并配置片段，并核对客户端的策略组名称。")+`
+  return heading("订阅配置","调整分类、策略或顺序后，请重新合并对应片段。保留现有节点和 DNS，确保策略组或出站标签已在客户端配置。")+`
     <div class="stack"><div class="client-picker">${tabs("client",available,client)}</div>
     ${draft?note("当前显示草稿配置，发布成功后远程链接才会返回新版规则。"):""}
+    ${note(config.final_policy?`兜底策略为 ${config.final_policy}。请替换已有兜底规则，确保末尾只保留一条最终规则。`:"此片段未指定兜底策略。请保留客户端原有的最终规则，并将其放在末尾。")}
     <section class="panel"><div class="spread panel-head"><div class="grow"><h3>${esc(clients[client])} 配置片段</h3><p class="hint">${esc(clientHelp[client])}</p></div>${btn("copy-snippet","复制片段","copy","","primary",!data.snippets[client])}</div><pre>${esc(data.snippets[client]||"请先将分类纳入配置")}</pre></section>
     ${client==="v2ray"?v2rayAssets(data):""}
     <section class="panel"><div class="panel-head"><h3>${client==="v2ray"?"规则源文本":"单独订阅"}</h3></div>${groups().map(g=>{
@@ -272,26 +283,30 @@ function linksPage() {
 
 function checkPage() {
   const {groups:stats,warnings,conflicts}=latest().report;
-  const active=conflicts.filter(c=>c.groups.filter(id=>group(id)?.enabled).length>1);
-  const ignored=conflicts.filter(c=>c.groups.filter(id=>group(id)?.enabled).length<=1);
+  const active=conflicts.filter(conflict);
+  const ordered=conflicts.filter(c=>c.ordered&&activeOverlap(c));
+  const ignored=conflicts.filter(c=>!activeOverlap(c));
   const results=(title,items,open)=>`<details class="panel pad" ${open?"open":""}><summary>${title} · ${items.length} 条</summary>
     ${items.length?`<div class="scroll"><table><thead><tr><th>匹配范围重叠的规则</th><th>涉及分类</th></tr></thead><tbody>
       ${items.map(c=>`<tr><td><code>${esc(c.rule)}</code></td><td>${c.groups.map(id=>esc(group(id)?.name||id)).join("、")}</td></tr>`).join("")}
-    </tbody></table></div>`:empty("没有发现跨分类重叠")}</details>`;
+    </tbody></table></div>`:empty("没有需要处理的跨分类重叠")}</details>`;
   return heading("规则检查","检查跨分类的相同规则、上级域名后缀和重叠网段。",btn("refresh","重新检查","sync","",""))+
     `<div class="stack">${warnings.map(note).join("")}<section class="panel scroll"><table>
     <thead><tr><th>分类</th><th>合并后</th><th>已去重</th><th>已排除</th></tr></thead><tbody>
     ${stats.map(g=>`<tr><td>${label(g.id)}</td><td>${g.count}</td><td>${g.duplicates}</td><td>${g.excluded}</td></tr>`).join("")}
-    </tbody></table></section>${results("当前配置中的重叠",active,true)}${ignored.length?results("涉及未纳入片段的分类",ignored,false):""}</div>`;
+    </tbody></table></section>${results("需要核对的重叠",active,true)}${ordered.length?results("按顺序优先匹配的例外",ordered,false):""}${ignored.length?results("涉及未纳入片段的分类",ignored,false):""}</div>`;
 }
 function diff(report) {
-  const removed=Object.entries(report.deleted||{}).map(([id,rules])=>({id,removed:rules,added:[],count:0}));
-  return [...report.groups,...removed].map(g=>{
+  const deleted=Object.entries(report.deleted||{}).map(([id,rules])=>({id,removed:rules,added:[],count:0}));
+  return [...report.groups,...deleted].map(g=>{
     const summary=`${esc(group(g.id)?.name||g.id)}　<span class="good">+${g.added.length}</span>　<span class="bad">−${g.removed.length}</span>`;
     if (!g.added.length && !g.removed.length) return `<div class="row">${summary}</div>`;
+    const added=g.added.slice(0,100);
+    const removed=g.removed.slice(0,100-added.length);
     return `<details><summary>${summary}</summary><div class="diff mono">
-      ${g.added.map(rule=>`<div class="good">+ ${esc(rule)}</div>`).join("")}
-      ${g.removed.map(rule=>`<div class="bad">− ${esc(rule)}</div>`).join("")}
+      ${added.length+removed.length<g.added.length+g.removed.length?"<small>仅展示前 100 条变更，统计包含全部条目。</small>":""}
+      ${added.map(rule=>`<div class="good">+ ${esc(rule)}</div>`).join("")}
+      ${removed.map(rule=>`<div class="bad">− ${esc(rule)}</div>`).join("")}
       </div></details>`;
   }).join("");
 }
@@ -327,7 +342,7 @@ function editRule(id,index,isExclude=false) {
   const current=group(id)?.rules[index];
   const [type,value]=(current||"DOMAIN-SUFFIX,").split(",");
   const title=isExclude?"添加排除":current?"编辑规则":"添加规则";
-  modal(title,`<label>规则分类<select name="id">${options(choices(),id||group("ai")?.id)}</select></label>
+  modal(title,`<label>规则分类<select name="id">${options(choices(),id||group("global-ai")?.id)}</select></label>
     <label>规则类型<select name="type" id="rule-type">${options(types,type)}</select></label>
     <label>匹配内容<input required type="text" id="value" name="value" value="${esc(value)}" maxlength="506" spellcheck="false" autofocus>
     <small>${isExclude?"按类型和内容精确排除，适用于上游与自定义规则。":"网址请仅填写域名，不含协议和路径。"}</small></label>`,
@@ -358,13 +373,27 @@ function editRule(id,index,isExclude=false) {
   el("rule-type").onchange=()=>{el("value").placeholder=example[el("rule-type").value]};
   el("rule-type").onchange();
 }
+function policyOptions() {
+  const names=new Set(["DIRECT","REJECT",...groups().map(g=>g.policy)]);
+  if (config.final_policy) names.add(config.final_policy);
+  return `<datalist id="policies">${[...names].map(p=>`<option value="${esc(p)}"></option>`).join("")}</datalist>`;
+}
+function editFinal() {
+  modal("编辑兜底策略",`<label>兜底策略<input name="final_policy" list="policies" maxlength="64" value="${esc(config.final_policy)}" placeholder="留空沿用客户端设置" autofocus>
+    ${policyOptions()}<small>可选 DIRECT、REJECT 或客户端已有的策略组。留空时配置片段不生成最终规则。</small></label>`,
+    "保存修改",values=>{
+      const value=values.final_policy.trim();
+      config.final_policy=/^(DIRECT|REJECT)$/i.test(value)?value.toUpperCase():value;
+      dialog.close();
+      update();
+    });
+}
 function editGroup(g) {
-  const policies=new Set(["DIRECT","REJECT",...groups().map(item=>item.policy)]);
   modal(g?"编辑分类":"添加分类",`<label>分类名称<input name="name" required maxlength="64" value="${esc(g?.name)}" placeholder="例如，流媒体" autofocus></label>
     <label>订阅标识<input name="id" required pattern="[0-9a-z][a-z0-9_\\-]{0,47}" maxlength="48" value="${esc(g?.id)}" placeholder="media" ${g?"readonly":""}>
     <small>${g?"标识用于生成固定订阅地址。":"用小写字母或数字开头，可用短横线和下划线。创建后标识固定。"}</small></label>
     <label>客户端策略组<input name="policy" required maxlength="64" list="policies" value="${esc(g?.policy)}" placeholder="选择或输入策略组名称">
-    <datalist id="policies">${[...policies].map(p=>`<option value="${esc(p)}"></option>`).join("")}</datalist></label>
+    ${policyOptions()}</label>
     <label class="row"><input name="enabled" type="checkbox" ${!g||g.enabled?"checked":""}>纳入配置片段</label>`,
     g?"保存修改":"创建分类",values=>{
       if (!g && group(values.id)) throw Error("订阅标识已被使用");
@@ -386,11 +415,11 @@ function editSource(id,index) {
   const sources=group(id).sources;
   const src=sources[index];
   modal(src?"编辑上游":"添加上游",`<label>上游规则文件<input name="url" type="url" required value="${esc(src?.url)}" autofocus maxlength="1024" placeholder="https://raw.githubusercontent.com/…">
-    <small>支持公开 GitHub Raw 的纯文本规则或简单 YAML 清单。链接将公开，请勿包含密钥。</small></label>
+    <small class="wrap">支持公开 GitHub Raw 清单及 Telegram 官方网段文件 ${telegramSource}。链接将公开，请勿包含密钥。</small></label>
     <label class="row"><input type="checkbox" name="enabled" ${!src||src.enabled?"checked":""}>启用该上游</label>`,
     src?"保存修改":"添加",fields=>{
       const url=fields.url.trim();
-      if (!/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w.-]+\/[\w.!+@/-]+$/.test(url)) throw Error("请填写公开的 GitHub Raw HTTPS 文件地址");
+      if (url!==telegramSource&&!/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w.-]+\/[\w.!+@/-]+$/.test(url)) throw Error("请填写公开的 GitHub Raw HTTPS 文件地址或 Telegram 官方网段文件地址");
       if (sources.some((s,i)=>i!==index&&s.url===url)) throw Error("此上游已存在");
       const edited={url,enabled:!!fields.enabled};
       if(src) sources[index]=edited;
@@ -432,12 +461,13 @@ async function persist(method) {
 }
 async function publish() {
   await compile();
-  const conflicts=preview.report.conflicts.filter(c=>c.groups.filter(id=>group(id)?.enabled).length>1);
+  const conflicts=preview.report.conflicts.filter(conflict);
   const warnings=[...preview.report.warnings];
   if (conflicts.length) warnings.unshift(`有 ${conflicts.length} 条规则涉及多个已启用分类，可在「规则检查」中查看。`);
   modal("发布到 GitHub",`<p>本次将更新公开仓库 <strong>${esc(state.repo)}</strong>。规则和上游链接均可公开访问。</p>
     <div class="stack">${diff(preview.report)}</div>
     <div><h3>配置片段顺序</h3>${groups().filter(g=>g.enabled).map(g=>`<div class="spread hint">${label(g.id)}${policy(g.policy)}</div>`).join("")||'<p class="hint">没有启用的分类</p>'}</div>
+    ${config.final_policy?`<div class="spread hint">兜底策略 ${policy(config.final_policy)}</div>`:""}
     ${warnings.map(note).join("")}`,state.canPublish?"确认发布":"连接 GitHub",state.canPublish?()=>persist("publish"):login);
 }
 async function login() {
@@ -519,7 +549,7 @@ async function act(action,key) {
       break;
     }
     case "view":
-      if (key==="merged") await compile();
+      if (key==="merged"&&changed()&&!preview) await compile();
       view=key; page=1; render(); break;
     case "next":
     case "prev":
@@ -541,6 +571,7 @@ async function act(action,key) {
     }
     case "new-group": document.body.classList.remove("show-nav"); editGroup(); break;
     case "edit-group": editGroup(g); break;
+    case "edit-final": editFinal(); break;
     case "up":
     case "down": {
       const target=groups().indexOf(g);

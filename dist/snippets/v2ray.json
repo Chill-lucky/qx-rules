@@ -11,9 +11,91 @@
       {
         "type": "field",
         "domain": [
-          "ext:ai.geosite.dat:AI"
+          "ext:adblock.geosite.dat:ADBLOCK"
         ],
-        "outboundTag": "Grok"
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:global-ai.geosite.dat:GLOBAL-AI"
+        ],
+        "outboundTag": "GPT"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:youtube.geosite.dat:YOUTUBE"
+        ],
+        "outboundTag": "国际媒体"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:github.geosite.dat:GITHUB"
+        ],
+        "outboundTag": "美国节点"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:media-metadata.geosite.dat:MEDIA-METADATA"
+        ],
+        "outboundTag": "全球加速"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:google.geosite.dat:GOOGLE"
+        ],
+        "outboundTag": "全球加速"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:telegram.geosite.dat:TELEGRAM"
+        ],
+        "outboundTag": "全球加速"
+      },
+      {
+        "type": "field",
+        "ip": [
+          "ext:telegram.geoip.dat:TELEGRAM"
+        ],
+        "outboundTag": "全球加速"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:local.geosite.dat:LOCAL"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "ip": [
+          "ext:local.geoip.dat:LOCAL"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:china.geosite.dat:CHINA"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "ip": [
+          "ext:china-ip.geoip.dat:CHINA-IP"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "network": "tcp,udp",
+        "outboundTag": "兜底分流"
       }
     ]
   }

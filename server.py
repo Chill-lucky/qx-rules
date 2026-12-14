@@ -132,8 +132,7 @@ def publish(config):
             raise ValueError("预览内容已变化，请关闭窗口并重新预览再发布")
         (checkout / "rules.json").write_text(serialize(config), encoding="utf-8")
         write_files(checkout, files)
-        command(checkout, "git", "add", "-A", "--", "rules.json", "dist", "ai.list",
-                "grok.list", "ibkr-trading.list", "openai-codex.list")
+        command(checkout, "git", "add", "-A", "--", "rules.json", "dist", "ibkr-trading.list")
         changed = command(checkout, "git", "diff", "--cached", "--name-only")
         if changed:
             owner = REPO.split("/")[0]

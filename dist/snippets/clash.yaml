@@ -6,14 +6,87 @@ rule-providers:
     url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ibkr-trading.yaml
     path: ./ruleset/chill-ibkr-trading.yaml
     interval: 86400
-  chill-ai:
+  chill-adblock:
     type: http
     behavior: classical
     format: yaml
-    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai.yaml
-    path: ./ruleset/chill-ai.yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/adblock.yaml
+    path: ./ruleset/chill-adblock.yaml
+    interval: 86400
+  chill-global-ai:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/global-ai.yaml
+    path: ./ruleset/chill-global-ai.yaml
+    interval: 86400
+  chill-youtube:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/youtube.yaml
+    path: ./ruleset/chill-youtube.yaml
+    interval: 86400
+  chill-github:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/github.yaml
+    path: ./ruleset/chill-github.yaml
+    interval: 86400
+  chill-media-metadata:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/media-metadata.yaml
+    path: ./ruleset/chill-media-metadata.yaml
+    interval: 86400
+  chill-google:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/google.yaml
+    path: ./ruleset/chill-google.yaml
+    interval: 86400
+  chill-telegram:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/telegram.yaml
+    path: ./ruleset/chill-telegram.yaml
+    interval: 86400
+  chill-local:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/local.yaml
+    path: ./ruleset/chill-local.yaml
+    interval: 86400
+  chill-china:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/china.yaml
+    path: ./ruleset/chill-china.yaml
+    interval: 86400
+  chill-china-ip:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/china-ip.yaml
+    path: ./ruleset/chill-china-ip.yaml
     interval: 86400
 
 rules:
   - 'RULE-SET,chill-ibkr-trading,DIRECT'
-  - 'RULE-SET,chill-ai,Grok'
+  - 'RULE-SET,chill-adblock,REJECT'
+  - 'RULE-SET,chill-global-ai,GPT'
+  - 'RULE-SET,chill-youtube,国际媒体'
+  - 'RULE-SET,chill-github,美国节点'
+  - 'RULE-SET,chill-media-metadata,全球加速'
+  - 'RULE-SET,chill-google,全球加速'
+  - 'RULE-SET,chill-telegram,全球加速'
+  - 'RULE-SET,chill-local,DIRECT'
+  - 'RULE-SET,chill-china,DIRECT'
+  - 'RULE-SET,chill-china-ip,DIRECT'
+  - 'MATCH,兜底分流'
