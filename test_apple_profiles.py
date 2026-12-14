@@ -47,7 +47,9 @@ class AppleProfileTests(unittest.TestCase):
     def test_native_subscription(self):
         qx = self.render("qx", subscription=self.sub)
         self.assertIn("[server_remote]\n"+self.sub+", tag=节点订阅", qx)
-        self.assertIn("available = 自动选择, resource-tag-regex=^节点订阅$", qx)
+        self.assertIn("url-latency-benchmark = 自动选择, server-tag-regex=", qx)
+        self.assertIn("available = 故障转移, server-tag-regex=", qx)
+        self.assertNotIn("resource-tag-regex=", qx)
         self.assertIn("[filter_local]\nfinal,兜底分流", qx)
         surge = self.render("surge", subscription=self.sub)
         self.assertIn("policy-path="+self.sub, surge)

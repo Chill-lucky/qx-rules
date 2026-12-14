@@ -289,3 +289,24 @@ input#profile-source {height:42px}
   .profiles .client-picker button {min-height:38px}
   .profile-actions button.primary {flex:1}
 }
+
+/* Quantumult X download choices */
+.qx-address {margin:-7px 0 5px}
+#qx-add {color:var(--blue); gap:4px}
+#qx-extra .row {margin-top:8px; gap:7px}
+#qx-extra input {height:42px; font:13px/1.65 "SFMono-Regular",Consolas,"Liberation Mono",monospace}
+#qx-settings {border-top:1px solid var(--line); padding-top:16px; gap:10px}
+.qx-selects {display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr))}
+#qx-settings .hint {margin:0}
+.qx-switches {flex-wrap:wrap; gap:10px 18px}
+.qx-switches label {gap:7px; min-height:24px}
+#qx-parser-tip {color:#90550d; background:#fff7e8; border-radius:7px; padding:9px 12px}
+.qx-public {border-top:1px solid var(--line); padding-top:16px}
+.qx-public .row:last-child {flex-wrap:wrap; margin:12px 0 0 26px; gap:8px}
+.qx-public button {padding:0 10px; color:var(--blue); gap:6px}
+@media(max-width:560px) {
+  .qx-selects {grid-template-columns:1fr}
+  .qx-public .row:last-child {margin-left:0}
+  .qx-public button {flex:1; padding:0 6px}
+  .input-modes button.plain {padding:0 7px}
+}

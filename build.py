@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import cores
+from apple_profiles import render_apple
 from compiler import LEGACY, _label, build
 
 ROOT = Path(__file__).resolve().parent
@@ -120,6 +121,12 @@ def render(config, previous=None, repo=REPO):
     _, snippets = subscriptions(config, repo, report)
     for name, path in SNIPPETS.items():
         files["dist/snippets/" + path] = snippets[name] or ("{}\n" if path.endswith(".json") else "# 请先启用至少一个分类\n")
+    # Public starter profiles contain no server URLs, uploaded nodes or scripts.
+    # Only the local, one-time download endpoint accepts private input.
+    for path, mode in (("qx.conf", "shared"), ("qx-services.conf", "common")):
+        files["dist/profiles/" + path] = (
+            render_apple("qx", config, snippets["qx"], later=True, qx={"routes": mode})
+            if snippets["qx"] else "# 请先启用至少一个分类\n")
     report["source"] = digest(config)
     report["output"] = output_digest(files)
     if all(previous.get(key) == report[key] for key in ("source", "output", "warnings", "conflicts")):

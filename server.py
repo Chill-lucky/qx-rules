@@ -246,7 +246,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size))
             if not isinstance(body, dict) or not self.path.startswith("/api/"):
                 raise ValueError("请求格式错误")
-            if self.path != "/api/profile" and ("subscription" in body or "nodes" in body):
+            if self.path != "/api/profile" and {"subscription", "nodes", "extra_subscriptions", "qx"}.intersection(body):
                 raise ValueError("节点信息只允许在本机生成完整配置。")
             with LOCK:
                 data = update(self.path[5:], body)

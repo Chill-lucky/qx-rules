@@ -2,6 +2,8 @@
 import re
 from urllib.parse import urlsplit
 
+import qx_profile
+
 _URL = "https://www.gstatic.com/generate_204"
 _US = r"(?i)(美国|美國|美西|美东|洛杉矶|西雅图|纽约|旧金山|🇺🇸|United States|Los Angeles|(?:^|[^a-z])usa?(?:$|[^a-z]))"
 _BUILTINS = {"DIRECT", "REJECT", "REJECT-DROP"}
@@ -111,36 +113,26 @@ def _routing(client, config, snippet):
 
 
 def _groups(client, custom, names, url):
-    qx = client == "qx"
     surge = client == "surge"
     out = []
 
     def group(name, kind, *members):
-        lhs = f"{kind} = {name}" if qx else f"{name} = {kind}"
+        lhs = f"{name} = {kind}"
         out.append(", ".join([lhs, *members]))
 
     def select(name, *members):
-        group(name, "static" if qx else "select", *dict.fromkeys(members))
+        group(name, "select", *dict.fromkeys(members))
 
     if names:
         select("全部节点", *names)
-        if qx:
-            group("自动选择", "url-latency-benchmark", *names,
-                  "check-interval=600", "alive-checking=false", "tolerance=50")
-        else:
-            group("自动选择", "url-test", *names, "interval=600", "tolerance=50")
+        group("自动选择", "url-test", *names, "interval=600", "tolerance=50")
         us = [n for n in names if re.search(_US, n)]
         if not us:
             out.append("# 未识别出美国节点，默认使用自动选择，可在全部节点中手动切换。")
         select("美国节点", *us, "自动选择", "全部节点")
     else:
         # Subscriptions are resolved by the client. Never assume a region exists.
-        if qx:
-            source = "resource-tag-regex=^节点订阅$"
-            select("全部节点", source)
-            group("自动选择", "available", source)
-            group("美国候选", "available", source, "server-tag-regex="+_US)
-        elif surge:
+        if surge:
             select("全部节点", "policy-path="+url, "update-interval=86400")
             source = "include-other-group=全部节点"
             group("自动选择", "url-test", source, "interval=600", "tolerance=50")
@@ -166,34 +158,40 @@ def _groups(client, custom, names, url):
     return out
 
 
-def render_apple(client, config, snippet, *, nodes=None, subscription=None):
+def render_apple(client, config, snippet, *, nodes=None, subscription=None,
+                 later=False, extra_subscriptions=(), qx=None):
     """Render entirely in memory. Shadowrocket can also use its existing home-screen pool."""
     if client not in _PROTOCOLS:
         raise ValueError("不支持的配置格式")
+    if client != "qx" and (later or extra_subscriptions or qx):
+        raise ValueError("此配置选项只可用于 Quantumult X")
+    if later and (nodes or subscription or extra_subscriptions):
+        raise ValueError("选择稍后添加时，请勿附带节点或订阅")
     if subscription and client == "shadowrocket":
         raise ValueError("请先在 Shadowrocket 首页导入订阅，或改用原生节点")
     if nodes and subscription:
         raise ValueError("请选择一种节点来源")
-    if not nodes and not subscription and client != "shadowrocket":
+    if not nodes and not subscription and not later and client != "shadowrocket":
         raise ValueError("请填写客户端兼容的订阅地址或原生节点")
     custom, rules = _routing(client, config, snippet)
     reserved = {n.casefold() for n in [*custom, *_BUILTINS, "PROXY", "自动选择", "全部节点",
                                         "美国节点", "美国候选", "节点订阅", "全球加速"]}
+    if client == "qx":
+        reserved.update(n.casefold() for n in qx_profile.RESERVED)
     local = _nodes(client, nodes, reserved) if nodes else {}
     url = _subscription(subscription) if subscription else None
-    groups = _groups(client, custom, list(local), url)
     if client == "qx":
-        lines = ["[general]", "server_check_url = "+_URL, "server_check_timeout = 5000",
-                 "dns_exclusion_list = localhost, *.local, *.lan",
-                 "", "[dns]", "server = 223.5.5.5", "server = 119.29.29.29",
-                 "", "[policy]", *groups, "", "[server_remote]"]
-        if url:
-            lines.append(url+", tag=节点订阅, update-interval=86400, opt-parser=false, enabled=true")
-        lines.extend(["", "[server_local]", *local.values()])
-    else:
-        lines = ["[General]", "dns-server = system, 223.5.5.5, 119.29.29.29",
-                 "skip-proxy = 127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, localhost, *.local"]
-        if client == "surge":
-            lines.extend(["allow-wifi-access = false", "proxy-test-url = "+_URL])
-        lines.extend(["", "[Proxy]", *local.values(), "", "[Proxy Group]", *groups])
+        if (not isinstance(extra_subscriptions, (tuple, list)) or len(extra_subscriptions) > 5
+                or (extra_subscriptions and not url)):
+            raise ValueError("最多支持 6 条 QX 节点订阅")
+        urls = ([url] if url else []) + [_subscription(u) for u in extra_subscriptions]
+        if len(set(urls)) != len(urls):
+            raise ValueError("节点订阅地址重复，请移除重复的订阅")
+        return qx_profile.render_qx(config, custom, rules, local, urls, qx)
+    groups = _groups(client, custom, list(local), url)
+    lines = ["[General]", "dns-server = system, 223.5.5.5, 119.29.29.29",
+             "skip-proxy = 127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, localhost, *.local"]
+    if client == "surge":
+        lines.extend(["allow-wifi-access = false", "proxy-test-url = "+_URL])
+    lines.extend(["", "[Proxy]", *local.values(), "", "[Proxy Group]", *groups])
     return "\n".join([*lines, "", *rules, ""])

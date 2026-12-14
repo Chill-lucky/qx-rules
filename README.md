@@ -2,6 +2,23 @@
 
 在 [rules.json](rules.json) 统一维护分类、策略与上游。九种客户端及内核共用这套规则。需要从头配置时，用本机工作台生成完整文件。已有节点、策略组和 DNS 时，也可以只合并[分流片段](dist/snippets/)。[最近变更](dist/report.json) · [自动构建](https://github.com/Chill-lucky/qx-rules/actions/workflows/rules.yml)
 
+## Quantumult X 懒人配置
+
+复制下表中的链接，通过 QX 的「配置文件」从 URL 下载，导入后添加自己的节点订阅，刷新节点和分流资源，再使用规则分流模式。两份公开版都不含节点、密码、第三方解析脚本或证书。导入整份配置会替换当前设置，请先备份。
+
+| 版本 | 适合的使用方式 |
+| --- | --- |
+| [跟随工作台](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/profiles/qx.conf) | 使用各分类的远程策略，适合多端集中维护。 |
+| [常用服务独立](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/profiles/qx-services.conf) | ChatGPT、Claude、Gemini、Telegram、Google、YouTube、GitHub 和媒体刮削各有独立选择器。默认沿用工作台生成时的策略，可在 QX 中单独改出口。「广告开关」默认拦截，可临时改为直连排查误拦。 |
+
+两版都支持手动选择、自动测速和故障转移，按香港、台湾、日本、新加坡、美国五个地区筛选节点。自动选择在使用时按 600 秒间隔测速，容差为 80 毫秒。故障转移按顺序取可用节点。地区依据节点名称识别。AI 默认优先美国节点，如果订阅没有匹配项，请在「美国节点」组选择「自动选择」或「全部节点」。本地节点按导出时的名称分组，缺少的地区不生成空测速组。
+
+**带节点导出**　打开[本机工作台](http://127.0.0.1:17863/#profiles)，选择 Quantumult X。可以填写 1 至 6 条 HTTPS 节点订阅，或提供原生节点，再点「下载完整配置」。也可选择「稍后添加」。在「服务分组」里选择「全部 AI 与常用服务独立」，可为每家 AI 服务单独选节点。独立模式用 `force-policy` 绑定相应服务，规则内容随远程订阅更新，工作台调整这些策略后需要重新生成完整配置。去广告只拦截匹配的域名，不安装证书或启用 HTTPS 解密。
+
+**网络设置**　默认保留系统 DNS，增加两个公共 DNS。可在导出时改用 DoH 或只用系统 DNS。局域网域名交给系统解析，保留 SSDP 投屏发现。禁用 QUIC 和第三方订阅解析默认都关闭。原生节点行中的独立测速参数统一移除，继承全局设置。遇到旧版第 2 行 `malformed server check URL`，重新导出或改用 `server_check_url = http://www.gstatic.com/generate_204`。HTTP 仅用于网络探测和节点测速，节点订阅及分流资源使用 HTTPS。
+
+**参考和依赖**　配置结构参照 [QX 官方示例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)、[墨鱼](https://github.com/ddgksf2013/ddgksf2013)、[Orz-3](https://github.com/Orz-3/QuantumultX/blob/master/Orz-3.conf) 和 [Repcz](https://github.com/Repcz/Tool/blob/X/QuantumultX/QuantumultX.conf)。图标来自 [Koolson/Qure](https://github.com/Koolson/Qure)，可关闭。需要转换非原生节点订阅时，可在本机导出时启用 [KOP-XIAO 资源解析器](https://github.com/KOP-XIAO/QuantumultX/blob/c89e7dc772d1dae4197a3991a33da16877a4045c/Scripts/resource-parser.js)。脚本会在 QX 中接触订阅内容，仅在信任该版本时启用。
+
 ## 直接生成完整配置
 
 1. 在项目根目录运行 `python3 server.py --open`，进入[完整配置](http://127.0.0.1:17863/#profiles)。如果工作台已启动，直接点左侧「完整配置」。
@@ -10,7 +27,7 @@
 
 | 目标 | 可用节点来源 | 下载文件 |
 | --- | --- | --- |
-| Quantumult X | 原生 HTTPS 订阅或 `[server_local]` 节点行 | `routing-qx.conf` |
+| Quantumult X | HTTPS 订阅、`[server_local]` 节点行或稍后添加 | `routing-qx.conf` |
 | Clash / Mihomo、Stash | 对应客户端支持的 HTTPS 订阅或 YAML 中的 `proxies` | `routing-clash.yaml`、`routing-stash.yaml` |
 | Loon、Surge | 对应客户端的 HTTPS 节点订阅或 `[Proxy]` 节点行 | `routing-loon.conf`、`routing-surge.conf` |
 | Egern | HTTPS 订阅或 Egern 原生 `proxies` | `routing-egern.yaml` |

@@ -26,6 +26,8 @@ def _https(raw):
 
 def _source(client, body):
     mode = body.get("mode")
+    if mode == "later" and client == "qx" and not (body.get("nodes") or body.get("subscription")):
+        return {"later": True}
     if mode == "pool" and client == "shadowrocket" and not (body.get("nodes") or body.get("subscription")):
         return {}
     if mode == "url" and client in URL_CLIENTS and not body.get("nodes"):
@@ -46,6 +48,14 @@ def make_profile(config, report, body):
     if not any(g["enabled"] for g in config["groups"]):
         raise ValueError("请先在「分类与策略」中启用需要的分流分类。")
     source = _source(client, body)
+    if client == "qx":
+        extras = body.get("extra_subscriptions", [])
+        if not isinstance(extras, list) or len(extras) > 5 or (extras and body.get("mode") != "url"):
+            raise ValueError("仅在订阅模式下可填写额外的地址，最多支持 6 条节点订阅。")
+        source["extra_subscriptions"] = [_https(url) for url in extras]
+        source["qx"] = body.get("qx")
+    elif body.get("extra_subscriptions") or body.get("qx"):
+        raise ValueError("QX 选项只可用于 Quantumult X。")
     # A complete profile must have an explicit fallback, even if the user
     # omitted the final rule in fragments meant for an existing profile.
     profile = dict(config, final_policy=config.get("final_policy") or "全球加速")
