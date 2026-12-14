@@ -1,8 +1,27 @@
 # 多端分流规则
 
-在 [rules.json](rules.json) 维护分类、策略与上游，生成九种客户端及内核的[分流配置](dist/snippets/)。[最近变更](dist/report.json) · [自动构建](https://github.com/Chill-lucky/qx-rules/actions/workflows/rules.yml)
+在 [rules.json](rules.json) 统一维护分类、策略与上游。九种客户端及内核共用这套规则。需要从头配置时，用本机工作台生成完整文件。已有节点、策略组和 DNS 时，也可以只合并[分流片段](dist/snippets/)。[最近变更](dist/report.json) · [自动构建](https://github.com/Chill-lucky/qx-rules/actions/workflows/rules.yml)
 
-## 首次接入或从旧版迁移
+## 直接生成完整配置
+
+1. 在项目根目录运行 `python3 server.py --open`，进入[完整配置](http://127.0.0.1:17863/#profiles)。如果工作台已启动，直接点左侧「完整配置」。
+2. 选择目标客户端，填入该客户端兼容的节点订阅地址，或选择「原生节点」导入文件、粘贴节点。工作台只提取相应的节点列表，不会沿用文件里的旧规则、脚本或 DNS。不同客户端的节点格式不能直接混用。
+3. 点「下载完整配置」。将下载的 `routing-*` 文件导入目标客户端，刷新远程资源，确认节点可用。文件已包含常规设置、DNS、节点来源、策略组或出站、分流分类和一条兜底规则。地区按节点名称识别，导入后请核对「美国节点」和「AI 专用」的实际出口，候选为空时可选「自动选择」。
+
+| 目标 | 可用节点来源 | 下载文件 |
+| --- | --- | --- |
+| Quantumult X | 原生 HTTPS 订阅或 `[server_local]` 节点行 | `routing-qx.conf` |
+| Clash / Mihomo、Stash | 对应客户端支持的 HTTPS 订阅或 YAML 中的 `proxies` | `routing-clash.yaml`、`routing-stash.yaml` |
+| Loon、Surge | 对应客户端的 HTTPS 节点订阅或 `[Proxy]` 节点行 | `routing-loon.conf`、`routing-surge.conf` |
+| Egern | HTTPS 订阅或 Egern 原生 `proxies` | `routing-egern.yaml` |
+| Shadowrocket | 复用首页节点或导入 `[Proxy]` 节点行 | `routing-shadowrocket.conf` |
+| sing-box 1.12+、V2Ray | 各自 JSON 中的独立代理 `outbounds` | `routing-singbox.json`、`routing-v2ray.json` |
+
+**隐私**　节点只在浏览器和本机服务之间传递，工作台不访问节点订阅地址，不写入规则草稿、日志或 GitHub。浏览器使用项目内置的 [js-yaml](third_party/js-yaml-LICENSE.txt) 解析 YAML。下载文件可能含订阅令牌和节点密码，请妥善保管。公开目录 `dist/snippets/` 只提供分流片段。
+
+**同步**　生成时使用最近一次保存的规则。若修改了规则，先确认已发布，再刷新客户端的远程规则。八种格式引用远程规则集，客户端按各自设置更新域名和网段。V2Ray 完整配置内嵌规则，无需另装 `.dat`，更新规则后需重新导出。新增或删除分类、改变顺序或策略组时，请重新生成受影响的完整配置。内嵌节点变动后也需重新生成。
+
+## 将分流片段合并到已有配置
 
 1. 先备份原配置。复制下方对应客户端的分流片段，保留自己的节点、DNS 和其他设置。各客户端必须已有表中的策略组或出站标签，否则把片段中的名称换成本机对应名称。QX 也可给分类单独指定 `force-policy`。
 2. 迁移时移除旧的 `global-ai`、`ai.list`、`grok.list`、`openai-codex.list` 及重复的混合 AI 订阅，改用新版片段中的独立服务。原 [IBKR 直连订阅](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/ibkr-trading.list) 继续有效。检查其他来源的旧规则，尤其是本地 AI 固定 IP 和宽泛代理规则。
@@ -29,7 +48,7 @@ AI 的专用子域先于 Google 和 GitHub 通用后缀。同一域名下不同 
 
 ## 独立 AI 订阅
 
-在左侧展开「AI 服务」查看各家的规则。在「分类与策略」里可以分别设定策略组，在「订阅配置」里可以按客户端复制单条链接。默认共用「AI 专用」出口。迁移旧配置时，请确认本机已设置这个策略组，或者替换成已有组名。
+在左侧展开「AI 服务」查看各家的规则。在「分类与策略」里可以分别设定策略组，在「分流片段」里可以按客户端复制单条链接。默认共用「AI 专用」出口。迁移旧配置时，请确认本机已设置这个策略组，或者替换成已有组名。
 
 | 分类 | 文件名（不含扩展名） | 说明 |
 | --- | --- | --- |
@@ -66,12 +85,12 @@ AI 的专用子域先于 Google 和 GitHub 通用后缀。同一域名下不同 
 
 ## 本机管理与定时更新
 
-使用 Python 3.9+、Git 和已登录仓库所有者账号的 GitHub CLI。在仓库根目录运行 `python3 server.py --open`，页面仅监听 `127.0.0.1:17863`。默认仓库为 `Chill-lucky/qx-rules`，复刻后可通过 `GITHUB_REPOSITORY` 指定自己的仓库。
+本机生成完整配置只需 Python 3.9+ 和项目文件。页面仅监听 `127.0.0.1:17863`。同步需要 Git，发布还需用 GitHub CLI 登录仓库所有者账号。默认仓库为 `Chill-lucky/qx-rules`，复刻后可通过 `GITHUB_REPOSITORY` 指定自己的仓库。
 
 - 「分流规则」编辑手工条目，切换「合并预览」可查询上游条目。「分类与策略」可更改顺序、策略名和兜底策略。
 - 「保存草稿」只写本机。核对「规则检查」和「变更记录」后点「发布到 GitHub」。仓库公开，只填写可公开的域名、网段和上游链接。请勿上传私人配置、机场订阅或令牌。
 - GitHub Actions 在规则源或编译器变动时构建，并计划在每天北京时间 06:17 重新拉取已启用的上游。上游读取或校验失败时继续保留上次生成的文件。手工分类只随手动更新变化。
-- 本机可执行 `python3 -B -m unittest test_exports` 进行离线测试，执行 `python3 -B build.py` 联网重建。单个分类去重和排除后统一导出，各客户端的本地规则、DNS 和缓存会影响最终命中。
+- 本机可执行 `python3 -B -m unittest discover` 进行离线测试，执行 `python3 -B build.py` 联网重建。单个分类去重和排除后统一导出，各客户端的本地规则、DNS 和缓存会影响最终命中。
 
 ## 规则来源
 

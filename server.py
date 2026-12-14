@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from build import ROOT, REPO, digest, read_report, render, serialize, subscriptions, write_files
+from profiles import make_profile
 
 LOCAL = ROOT / ".local"
 SESSION = LOCAL / "workspace.json"
@@ -23,7 +24,8 @@ GH = str(LOCAL / "bin/gh") if (LOCAL / "bin/gh").exists() else shutil.which("gh"
 LOCK = threading.RLock()
 AUTH = None
 MAX_BYTES = 2 * 1024 * 1024
-WEB = {"/": "index.html", "/index.html": "index.html", "/style.css": "style.css", "/app.js": "app.js"}
+WEB = {"/": "index.html", "/index.html": "index.html", "/style.css": "style.css", "/app.js": "app.js",
+       "/profiles.js": "profiles.js", "/js-yaml.min.js": "js-yaml.min.js"}
 
 
 class Conflict(ValueError):
@@ -157,6 +159,12 @@ def update(action, body):
         return start_login()
     if body.get("revision") != workspace["revision"]:
         raise Conflict("另一个窗口更新了工作区，请导出当前草稿并刷新本页")
+    if action == "profile":
+        # Private inputs are kept out of config, drafts, build output and Git.
+        try:
+            return make_profile(workspace["config"], workspace["report"], body)
+        except (AttributeError, TypeError, KeyError, IndexError, OverflowError, RecursionError):
+            raise ValueError("节点数据格式错误，请检查对应客户端的原生节点。") from None
     if action == "sync":
         with remote_copy() as checkout:
             persist(snapshot(checkout))
@@ -238,6 +246,8 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size))
             if not isinstance(body, dict) or not self.path.startswith("/api/"):
                 raise ValueError("请求格式错误")
+            if self.path != "/api/profile" and ("subscription" in body or "nodes" in body):
+                raise ValueError("节点信息只允许在本机生成完整配置。")
             with LOCK:
                 data = update(self.path[5:], body)
             self.send(200, data)

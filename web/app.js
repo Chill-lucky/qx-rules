@@ -27,6 +27,8 @@ const clientHelp = {
 const legacy = new Set(["ibkr-trading"]);
 const telegramSource = "https://core.telegram.org/resources/cidr.txt";
 const paths = {
+  lock:"M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
+  profiles:"M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3",
   mark:"M6 19V6m0 13c0-8 12-3 12-13 M3 8l3-3 3 3m6 0 3-3 3 3",
   rules:"M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1",
   groups:"M3 4h7l2 3h9v13H3ZM3 10h18",
@@ -69,10 +71,11 @@ function heading(title, description="", action="") {
 function tabs(action,map,current) {
   return `<div class="tabs">${Object.entries(map).map(([id,name])=>btn(action,name,null,id,"plain"+(id===current?" selected":""))).join("")}</div>`;
 }
-const screens = {rules:"分流规则", groups:"分类与策略", sources:"上游与排除",check:"规则检查",history:"变更记录", links:"订阅配置"};
+const screens = {rules:"分流规则", groups:"分类与策略", profiles:"完整配置", sources:"上游与排除",check:"规则检查",history:"变更记录", links:"分流片段"};
 const pageSize=20;
 let state, config, preview, toastTimer, loginTimer;
 let screen="rules", category="", query="", kind="", page=1, client="qx", view="manual";
+if (location.hash==="#profiles") screen="profiles";
 let busy=false, error="", stale=false;
 const groups = () => config.groups;
 const group = id => groups().find(g => g.id===id);
@@ -162,9 +165,10 @@ function header() {
   const status=unsaved?"未保存":state.dirty?"本地草稿":state.online?"已同步":"本地版本";
   el("top").innerHTML=`${btn("menu","打开导航","menu","","icon mobile")}
     <span class="grow status"><i class="dot ${draft?"pending":state.online?"ok":""}"></i><span id="status">${status}</span></span>
-    ${tool("sync","从 GitHub 重新载入","sync")}
-    ${btn("save","保存草稿",null,"","",!unsaved)}
-    ${btn("publish","发布到 GitHub","cloud","","publish"+(draft?" ready":""))}`;
+    ${screen==="profiles"?
+      (unsaved?btn("save","保存规则草稿",null,"",""):"")+'<span class="private-badge row">'+icon("lock",15)+'仅本机生成</span>':
+      tool("sync","从 GitHub 重新载入","sync")+btn("save","保存草稿",null,"","",!unsaved)+
+      btn("publish","发布到 GitHub","cloud","","publish"+(draft?" ready":""))}`;
 }
 function sidebar() {
   const route=(key,title,marker,n="",isActive=false)=>`<button type="button" class="plain ${isActive?"active":""}" data-action="route" data-key="${esc(key)}" title="${esc(title)}" ${isActive?'aria-current="page"':""}>${marker}<span class="grow ellipsis">${esc(title)}</span><span class="count">${n}</span></button>`;
@@ -203,7 +207,8 @@ function render() {
   header();
   sidebar();
   displayMessage();
-  el("page").innerHTML=({rules:rulesPage,groups:groupsPage,sources:sourcesPage,links:linksPage,check:checkPage,history:historyPage})[screen]();
+  el("page").innerHTML=({rules:rulesPage,groups:groupsPage,profiles:profilePage,sources:sourcesPage,links:linksPage,check:checkPage,history:historyPage})[screen]();
+  if (screen==="profiles") bindProfile();
   if (screen==="rules") {
     el("query").oninput=e=>{query=e.target.value;page=1;table()};
     el("kind").onchange=e=>{kind=e.target.value;page=1;table()};
@@ -289,7 +294,7 @@ function linksPage() {
   const data=latest();
   const draft=changed()||state.dirty;
   const available=Object.fromEntries(Object.entries(clients).filter(([key])=>data.links[key]));
-  return heading("订阅配置","调整分类、策略或顺序后，请重新合并对应片段。保留现有节点和 DNS，确保策略组或出站标签已在客户端配置。")+`
+  return heading("分流片段","用于合并到已有配置。初次接入请下载完整配置，其中已包含节点来源、DNS 和策略组。",btn("route","生成完整配置","profiles","profiles","primary"))+`
     <div class="stack"><div class="client-picker">${tabs("client",available,client)}</div>
     ${draft?note("当前显示草稿配置，发布成功后远程链接才会返回新版规则。"):""}
     ${note(config.final_policy?`兜底策略为 ${config.final_policy}。请替换已有兜底规则，确保末尾只保留一条最终规则。`:"此片段未指定兜底策略。请保留客户端原有的最终规则，并将其放在末尾。")}
@@ -468,6 +473,7 @@ async function navigate(key) {
   const next=selected?"rules":key;
   if (["history","check","links"].includes(next)&&changed()&&!preview) await compile();
   screen=next;
+  if (location.hash==="#profiles" || next==="profiles") history.replaceState(null,"",next==="profiles"?"#profiles":location.pathname);
   category=selected?key.slice(2):"";
   page=1;
   query=kind="";
@@ -562,7 +568,10 @@ async function act(action,key) {
       break;
     }
     case "refresh": await compile(); render(); break;
-    case "client": client=key; render(); break;
+    case "client": if(client!==key){client=key; profileMode=""; render();} break;
+    case "input-mode": if(profileMode!==key){ profileMode=key; render(); } break;
+    case "clear-source": render(); el("profile-source")?.focus(); break;
+    case "export-profile": await exportProfile(); break;
     case "copy-link": await copy(latest().links[client][id]); break;
     case "copy-asset": await copy(new URL(encodeURIComponent(indexText),latest().links.v2ray[id]).href); break;
     case "copy-snippet": await copy(latest().snippets[client]); break;
@@ -632,7 +641,7 @@ document.addEventListener("click",event=>{
   const button=event.target.closest("button[data-action]");
   if (!button || button.disabled) return;
   const {action,key=""}=button.dataset;
-  run(()=>act(action,key),action==="login"?"正在连接…":action==="sync"?"正在同步…":"正在处理…");
+  run(()=>act(action,key),action==="login"?"正在连接…":action==="sync"?"正在同步…":action==="export-profile"?"正在生成…":"正在处理…");
 });
 document.addEventListener("change",event=>{
   const {group:id,source}=event.target.dataset;
@@ -651,6 +660,9 @@ document.addEventListener("keydown",event=>{
     if (!el("query")) navigate("rules");
     el("query").focus();
   }
+});
+window.addEventListener("hashchange",()=>{
+  if(location.hash==="#profiles" && state && screen!=="profiles")run(()=>navigate("profiles"));
 });
 window.addEventListener("beforeunload",event=>{
   if (changed()) {event.preventDefault();event.returnValue=true}
