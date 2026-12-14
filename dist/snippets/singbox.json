@@ -1,0 +1,32 @@
+{
+  "route": {
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "chill-ibkr-trading",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ibkr-trading.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai.json",
+        "update_interval": "24h"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "chill-ibkr-trading",
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "chill-ai",
+        "action": "route",
+        "outbound": "Grok"
+      }
+    ]
+  }
+}

@@ -8,7 +8,22 @@ const types = {
   "DOMAIN-SUFFIX":"域名后缀", DOMAIN:"完整域名", "DOMAIN-KEYWORD":"关键词",
   "DOMAIN-WILDCARD":"通配域名", "IP-CIDR":"IPv4 网段", "IP-CIDR6":"IPv6 网段"
 };
-const clients = {qx:"Quantumult X", clash:"Clash / Mihomo", loon:"Loon"};
+const clients = {
+  qx:"Quantumult X", clash:"Clash / Mihomo", loon:"Loon",
+  surge:"Surge", shadowrocket:"Shadowrocket", stash:"Stash",
+  egern:"Egern", singbox:"sing-box", v2ray:"V2Ray"
+};
+const clientHelp = {
+  qx:"合并到 [filter_remote]。清单自带策略，已有的 force-policy 会覆盖它。",
+  clash:"合并 rule-providers 和 rules，放在兜底规则 MATCH 之前。通配符建议使用 Mihomo 1.19.13 或更新版本。",
+  loon:"合并到 [Remote Rule] 并开启资源自动更新。通配符需要 Loon build 1008 或更新版本。",
+  surge:"合并到 [Rule]，放在 FINAL 前。远程清单每 24 小时刷新。",
+  shadowrocket:"合并到 [Rule]，放在 FINAL 前。请在客户端开启规则集自动更新。",
+  stash:"把 rule-providers 和 rules 合并进当前配置，保留 classical 和 text 设置，规则放在 MATCH 前。",
+  egern:"把 rule_set 条目合并进 rules，放在兜底规则前。远程清单每 24 小时刷新。",
+  singbox:"适用于 sing-box 1.11 及以上。合并 route.rule_set 和 route.rules，并核对 direct 及自定义出站标签。远程 JSON 每 24 小时刷新。",
+  v2ray:"下载所选分类的 .dat 文件到 V2Ray 资源目录，合并 routing.rules 并核对出站标签。更新文件后重新加载内核，自动下载取决于客户端。"
+};
 const legacy = new Set(["ai", "ibkr-trading", "openai-codex"]);
 const paths = {
   mark:"M6 19V6m0 13c0-8 12-3 12-13 M3 8l3-3 3 3m6 0 3-3 3 3",
@@ -225,14 +240,30 @@ function sourcesPage() {
     ${g.exclude.map((s,i)=>`<div class="row list-item"><span class="tag reject">排除</span><code class="grow">${esc(s)}</code>${tool("delete-exclude","撤销排除","delete",g.id+":"+i)}</div>`).join("")}
     ${g.sources.length+g.exclude.length?"":'<p class="pad muted small">仅使用自定义规则</p>'}</section>`).join("")}</div>`;
 }
+function v2rayAssets(data) {
+  const rows = data.report.groups.map(g => {
+    const textUrl = data.links.v2ray[g.id];
+    const files = (g.v2ray_files || []).map(file => {
+      const href = new URL(encodeURIComponent(file), textUrl).href;
+      return `<div class="row asset"><a href="${esc(href)}" download="${esc(file)}" target="_blank" rel="noopener noreferrer">${esc(file)} ${icon("external",13)}</a>
+        ${tool("copy-asset","复制文件地址","copy",g.id+":"+file)}</div>`;
+    });
+    return `<div class="list-item spread"><div class="chip-row">${label(g.id)}${group(g.id).enabled?"":"<small>未纳入片段</small>"}</div>
+      <div class="asset-list">${files.join("")}</div></div>`;
+  });
+  return `<section class="panel"><div class="panel-head"><h3>V2Ray 数据文件</h3></div>${rows.join("")}</section>`;
+}
+
 function linksPage() {
   const data=latest();
   const draft=changed()||state.dirty;
-  return heading("订阅配置","域名和 IP 随订阅刷新。增删分类、调整策略或顺序后，请重新复制片段，并确认客户端已建立对应策略组。")+`
-    <div class="stack">${tabs("client",clients,client)}
+  const available=Object.fromEntries(Object.entries(clients).filter(([key])=>data.links[key]));
+  return heading("订阅配置","调整分类、策略或顺序后，请重新合并配置片段，并核对客户端的策略组名称。")+`
+    <div class="stack"><div class="client-picker">${tabs("client",available,client)}</div>
     ${draft?note("当前显示草稿配置，发布成功后远程链接才会返回新版规则。"):""}
-    <section class="panel"><div class="spread panel-head"><h3>配置片段</h3>${btn("copy-snippet","复制片段","copy","","primary",!data.snippets[client])}</div><pre>${esc(data.snippets[client]||"请先将分类纳入配置")}</pre></section>
-    <section class="panel"><div class="panel-head"><h3>单独订阅</h3></div>${groups().map(g=>{
+    <section class="panel"><div class="spread panel-head"><div class="grow"><h3>${esc(clients[client])} 配置片段</h3><p class="hint">${esc(clientHelp[client])}</p></div>${btn("copy-snippet","复制片段","copy","","primary",!data.snippets[client])}</div><pre>${esc(data.snippets[client]||"请先将分类纳入配置")}</pre></section>
+    ${client==="v2ray"?v2rayAssets(data):""}
+    <section class="panel"><div class="panel-head"><h3>${client==="v2ray"?"规则源文本":"单独订阅"}</h3></div>${groups().map(g=>{
       const url=data.links[client][g.id];
       return `<div class="list-item row"><div class="grow"><div class="chip-row">${label(g.id)} ${policy(g.policy)} ${g.enabled?"":"<small>未纳入片段</small>"}</div><div class="mono">${esc(url||"尚未生成")}</div></div>${btn("copy-link","复制链接","copy",g.id,"",!url)}</div>`;
     }).join("")}</section></div>`;
@@ -480,6 +511,7 @@ async function act(action,key) {
     case "refresh": await compile(); render(); break;
     case "client": client=key; render(); break;
     case "copy-link": await copy(latest().links[client][id]); break;
+    case "copy-asset": await copy(new URL(encodeURIComponent(indexText),latest().links.v2ray[id]).href); break;
     case "copy-snippet": await copy(latest().snippets[client]); break;
     case "copy-code": {
       await navigator.clipboard.writeText(el("auth-code").textContent);

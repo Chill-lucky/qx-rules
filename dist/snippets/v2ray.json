@@ -1,0 +1,20 @@
+{
+  "routing": {
+    "rules": [
+      {
+        "type": "field",
+        "domain": [
+          "ext:ibkr-trading.geosite.dat:IBKR-TRADING"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai.geosite.dat:AI"
+        ],
+        "outboundTag": "Grok"
+      }
+    ]
+  }
+}

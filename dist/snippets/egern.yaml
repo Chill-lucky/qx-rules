@@ -1,0 +1,9 @@
+rules:
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ibkr-trading.yaml'
+      policy: 'DIRECT'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai.yaml'
+      policy: 'Grok'
+      update_interval: 86400

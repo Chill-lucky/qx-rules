@@ -1,0 +1,15 @@
+rule-providers:
+  chill-ibkr-trading:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/ibkr-trading.list
+    interval: 86400
+  chill-ai:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/stash/ai.list
+    interval: 86400
+
+rules:
+  - 'RULE-SET,chill-ibkr-trading,DIRECT'
+  - 'RULE-SET,chill-ai,Grok'

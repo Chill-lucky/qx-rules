@@ -1,4 +1,4 @@
-"""Build Quantumult X, Loon and Mihomo subscriptions as one in-memory transaction."""
+"""Compile all client subscriptions from the same set of effective rules."""
 
 import ipaddress
 import re
@@ -6,6 +6,8 @@ import time
 from http.client import HTTPException
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, build_opener
+
+import cores
 
 
 QX_TYPES = {
@@ -223,8 +225,22 @@ def _legacy_text(slug, rows, policy):
     return "\n".join(result).lstrip("\n") + "\n"
 
 
+def _egern(rules):
+    # Keep scalars quoted. A leading '*' denotes an alias in unquoted YAML.
+    fields = {}
+    for rule in rules:
+        kind, value = rule.split(",")
+        key = kind.lower().replace("-", "_") + "_set"
+        fields.setdefault(key, []).append(value)
+    lines = []
+    for key, values in fields.items():
+        lines.append(key + ":")
+        lines.extend(f"  - '{value}'" for value in values)
+    return "\n".join(lines) + "\n"
+
+
 def build(config, previous=None):
-    """Return {path: text}, report without touching any files on disk."""
+    """Return a mapping of paths to text or bytes and a report, without writing files."""
     groups = config.get("groups") if isinstance(config, dict) else None
     if not isinstance(groups, list) or not 1 <= len(groups) <= 100:
         raise ValueError("请配置 1 至 100 个分类")
@@ -253,8 +269,15 @@ def build(config, previous=None):
             kind, value = rule.split(",")
             qx.append(f"{QX_TYPES[kind]},{value},{policy}")
         files[f"dist/qx/{slug}.list"] = "\n".join(qx) + "\n"
-        files[f"dist/loon/{slug}.list"] = "\n".join(rules) + "\n"
+        text_list = "\n".join(rules) + "\n"
+        for client in ("loon", "surge", "stash"):
+            files[f"dist/{client}/{slug}.list"] = text_list
+        # Shadowrocket accepts both address families under IP-CIDR.
+        files[f"dist/shadowrocket/{slug}.list"] = text_list.replace("IP-CIDR6,", "IP-CIDR,")
         files[f"dist/clash/{slug}.yaml"] = "payload:\n" + "".join(f"  - '{r}'\n" for r in rules)
+        files[f"dist/egern/{slug}.yaml"] = _egern(rules)
+        core_files = cores.export(slug, rules)
+        files.update(core_files)
         if slug in LEGACY:
             legacy = _legacy_text(slug, qx, policy)
             for alias in LEGACY[slug]:
@@ -264,6 +287,7 @@ def build(config, previous=None):
         reports.append({
             "id": slug, "count": len(rules), "rules": rules, "duplicates": duplicates,
             "excluded": excluded, "added": sorted(current - before), "removed": sorted(before - current),
+            "v2ray_files": [Path(path).name for path in core_files if path.endswith(".dat")],
         })
     warnings = []
     if any(r.startswith("DOMAIN-WILDCARD,") for g in reports for r in g["rules"]):

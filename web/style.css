@@ -107,6 +107,22 @@ kbd {font:11px/1.6 -apple-system,sans-serif; padding:1px 5px; border:1px solid v
 .tabs {background:#f1f3f7; border-radius:9px; padding:3px; gap:2px; max-width:100%; overflow-x:auto}
 .tabs button {font-size:13px; min-height:31px; border-radius:6px; padding:0 13px; color:#647187}
 .tabs button.selected {background:white; color:#202c40; font-weight:550; box-shadow:0 1px 3px #1c2f5123}
+.client-picker {min-width:0}
+.client-picker .tabs {padding:4px; gap:3px}
+.client-picker button {flex:1 0 auto; min-height:35px; padding:0 9px}
+.client-picker button.selected {color:var(--blue)}
+.asset-list {display:grid; justify-items:end; min-width:0}
+.asset {overflow-wrap:anywhere; font-size:13px; min-width:0}
+@media (max-width:1190px) {
+  .client-picker .tabs {display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+  .client-picker button {padding:3px; white-space:normal; line-height:1.25}
+}
+@media (max-width:470px) {
+  .client-picker button {font-size:12px}
+  .asset-list {justify-items:start}
+  .asset-list a {overflow-wrap:anywhere}
+  .client-picker .tabs {grid-template-columns:1fr 1.18fr .85fr}
+}
 .panel {border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; min-width:0}
 .pad {padding:19px 21px}
 .panel-head {padding:16px 20px; border-bottom:1px solid var(--line)}

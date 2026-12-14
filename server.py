@@ -110,7 +110,7 @@ def persist(data):
 
 
 def response(data, notice=""):
-    links, snippets = subscriptions(data["config"])
+    links, snippets = subscriptions(data["config"], report=data["report"])
     return {key: data[key] for key in ("config", "report", "workflow", "revision")} | {
         "links": links, "snippets": snippets, "repo": REPO, "notice": notice,
         "online": connected, "canPublish": authorized, "dirty": data["base"] != digest(data["config"])
@@ -139,7 +139,7 @@ def publish(config):
             owner = REPO.split("/")[0]
             command(checkout, "git", "-c", f"user.name={owner}", "-c",
                     f"user.email={owner}@users.noreply.github.com", "commit", "-qm",
-                    "Update routing groups and all three subscriptions")
+                    "Update routing groups and client subscriptions")
             try:
                 command(checkout, "git", "-c", "credential.helper=", "-c",
                         "credential.helper=!gh auth git-credential", "push", "origin", "HEAD:main",
@@ -168,7 +168,7 @@ def update(action, body):
     if action == "publish":
         changed = publish(config)
         connected = authorized = True
-        return response(workspace, "已发布到 GitHub，客户端下次刷新订阅时生效" if changed else "GitHub 已是当前版本")
+        return response(workspace, "已发布到 GitHub。订阅刷新后生效，V2Ray 请更新数据文件并重新加载内核。" if changed else "GitHub 已是当前版本")
     if action not in ("save", "preview"):
         raise ValueError("未知操作")
     # An identical rebuild keeps the last publication report on disk. A
