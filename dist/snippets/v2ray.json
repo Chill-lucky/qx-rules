@@ -18,9 +18,156 @@
       {
         "type": "field",
         "domain": [
-          "ext:global-ai.geosite.dat:GLOBAL-AI"
+          "ext:ai-openai.geosite.dat:AI-OPENAI"
         ],
-        "outboundTag": "GPT"
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-anthropic.geosite.dat:AI-ANTHROPIC"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-google.geosite.dat:AI-GOOGLE"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-xai.geosite.dat:AI-XAI"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-microsoft.geosite.dat:AI-MICROSOFT"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-github.geosite.dat:AI-GITHUB"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-perplexity.geosite.dat:AI-PERPLEXITY"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-cursor.geosite.dat:AI-CURSOR"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-meta.geosite.dat:AI-META"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-mistral.geosite.dat:AI-MISTRAL"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-poe.geosite.dat:AI-POE"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-openrouter.geosite.dat:AI-OPENROUTER"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-groq.geosite.dat:AI-GROQ"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-huggingface.geosite.dat:AI-HUGGINGFACE"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-cohere.geosite.dat:AI-COHERE"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-midjourney.geosite.dat:AI-MIDJOURNEY"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-elevenlabs.geosite.dat:AI-ELEVENLABS"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-suno.geosite.dat:AI-SUNO"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-runway.geosite.dat:AI-RUNWAY"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-windsurf.geosite.dat:AI-WINDSURF"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-replicate.geosite.dat:AI-REPLICATE"
+        ],
+        "outboundTag": "AI 专用"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "ext:ai-character.geosite.dat:AI-CHARACTER"
+        ],
+        "outboundTag": "AI 专用"
       },
       {
         "type": "field",

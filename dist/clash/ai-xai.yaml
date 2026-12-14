@@ -1,0 +1,8 @@
+payload:
+  - 'DOMAIN-SUFFIX,x.ai'
+  - 'DOMAIN-SUFFIX,grok.com'
+  - 'DOMAIN-SUFFIX,grok.x.com'
+  - 'DOMAIN-SUFFIX,grokusercontent.com'
+  - 'DOMAIN-SUFFIX,grokipedia.com'
+  - 'DOMAIN,accounts.spacexsi.com'
+  - 'DOMAIN-SUFFIX,grokbot.com'

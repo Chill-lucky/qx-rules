@@ -1,0 +1,4 @@
+domain:windsurf.com
+domain:windsurf.build
+domain:codeium.com
+domain:codeiumdata.com

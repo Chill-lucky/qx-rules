@@ -24,7 +24,7 @@ class ExportTests(unittest.TestCase):
             "DOMAIN-WILDCARD,*.v?.example.com", "IP-CIDR,192.0.2.0/24", "IP-CIDR6,2001:db8::/32",
         ]
         self.config = {"groups": [
-            group("global-ai", "DIRECT", ["DOMAIN,one.example.org"]),
+            group("ai-openai", "DIRECT", ["DOMAIN,one.example.org"]),
             group("optional", "Optional", ["DOMAIN,two.example.org"], enabled=False),
             group("ibkr-trading", "REJECT", ["IP-CIDR,198.51.100.0/24"]),
             group("mixed", "Test", self.mixed),
@@ -63,6 +63,29 @@ class ExportTests(unittest.TestCase):
         rules = json.loads(self.files["dist/singbox/mixed.json"])["rules"]
         self.assertIn({"ip_cidr": ["192.0.2.0/24", "2001:db8::/32"]}, rules)
         self.assertIn({"domain_regex": [r"^.*\.v.\.example\.com$"]}, rules)
+
+    def test_vendor_policies_can_change_independently(self):
+        self.config["groups"].extend([
+            group("ai-alpha", "AI 专用", ["DOMAIN,alpha.example.com"]),
+            group("ai-beta", "AI 专用", ["DOMAIN,beta.example.com"]),
+        ])
+        initial, report = render(self.config)
+        self.config["groups"][-1]["policy"] = "Other"
+        updated, _ = render(self.config, report)
+        for client, extension in FORMATS.items():
+            left = f"dist/{client}/ai-alpha.{extension}"
+            right = f"dist/{client}/ai-beta.{extension}"
+            self.assertEqual(initial[left], updated[left])
+            self.assertNotIn("beta.example.com", initial[left])
+            self.assertNotIn("alpha.example.com", initial[right])
+            snippet = updated["dist/snippets/" + SNIPPETS[client]]
+            self.assertIn("ai-alpha", snippet)
+            self.assertIn("ai-beta", snippet)
+            if client == "qx":
+                self.assertIn(",Other", updated[right])
+            else:
+                self.assertIn("AI 专用", snippet)
+                self.assertIn("Other", snippet)
 
     def test_fallback_and_priority(self):
         self.config["final_policy"] = "兜底分流"

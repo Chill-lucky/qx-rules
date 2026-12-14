@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "domain_suffix": [
+        "meta.ai",
+        "metaaiusercontent.com",
+        "llama.com"
+      ]
+    },
+    {
+      "domain": [
+        "ai.meta.com"
+      ]
+    }
+  ]
+}

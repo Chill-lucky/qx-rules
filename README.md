@@ -5,7 +5,7 @@
 ## 首次接入或从旧版迁移
 
 1. 先备份原配置。复制下方对应客户端的分流片段，保留自己的节点、DNS 和其他设置。各客户端必须已有表中的策略组或出站标签，否则把片段中的名称换成本机对应名称。QX 也可给分类单独指定 `force-policy`。
-2. 删除旧的 `ai.list`、`grok.list`、`openai-codex.list` 及旧版 AI 分类引用，改订阅新的 `global-ai`。原 [IBKR 直连订阅](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/ibkr-trading.list) 继续有效，同一分类只需一份。检查其他来源的旧规则，尤其是本地 AI 固定 IP 和宽泛代理规则。
+2. 迁移时移除旧的 `global-ai`、`ai.list`、`grok.list`、`openai-codex.list` 及重复的混合 AI 订阅，改用新版片段中的独立服务。原 [IBKR 直连订阅](https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/ibkr-trading.list) 继续有效。检查其他来源的旧规则，尤其是本地 AI 固定 IP 和宽泛代理规则。
 3. 按片段顺序合并各分类。保留需要的个人例外，确保只有一条最终规则，放在末尾。刷新远程资源后检查命中记录。域名或网段变化随订阅更新，改变分类、顺序或策略名后需重新合并片段。
 
 ## 默认顺序
@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | IBKR / 嘉信 | DIRECT | 原有 21 条直连规则与订阅地址保持不变 |
 | 去广告 | REJECT | 拦截独立广告域名及部分跟踪请求，优先于 YouTube、Google 和国内站点 |
-| 国际 AI | GPT | ChatGPT、Codex、Claude、Gemini、NotebookLM、Grok、Perplexity、Copilot、Cursor、OpenRouter 等 |
+| AI 服务（独立分类） | AI 专用 | 按公司或服务分别生成规则，支持逐个更改策略和启停 |
 | YouTube / Music | 国际媒体 | 播放、音乐、缩略图、嵌入与专用 API |
 | GitHub | 美国节点 | 仓库、API、Raw、Release、Pages、GHCR |
 | 媒体刮削 | 全球加速 | TMDB、TVDB、IMDb、Fanart、Trakt、Plex 元数据、字幕、音乐与动漫资料 |
@@ -25,7 +25,26 @@
 | 国内网段 | DIRECT | 中国大陆 IPv4 / IPv6 网段 |
 | 最终匹配 | 兜底分流 | 未被前面规则匹配的流量 |
 
-AI 的专用子域先于 Google 和 GitHub 通用后缀。同一域名下不同 URL 的流量无法靠域名规则拆分。建议为 GPT 选择稳定的可用节点。若媒体刮削运行在 NAS 上，请确保 NAS 的请求也经过对应分流。
+AI 的专用子域先于 Google 和 GitHub 通用后缀。同一域名下不同 URL 的流量无法靠域名规则拆分。建议为「AI 专用」选择稳定的可用节点。若媒体刮削运行在 NAS 上，请确保 NAS 的请求也经过对应分流。
+
+## 独立 AI 订阅
+
+在左侧展开「AI 服务」查看各家的规则。在「分类与策略」里可以分别设定策略组，在「订阅配置」里可以按客户端复制单条链接。默认共用「AI 专用」出口。迁移旧配置时，请确认本机已设置这个策略组，或者替换成已有组名。
+
+| 分类 | 文件名（不含扩展名） | 说明 |
+| --- | --- | --- |
+| OpenAI | `ai-openai` | ChatGPT、Codex、Sora、API 及相关资源 |
+| Anthropic | `ai-anthropic` | Claude、Claude Code 及 API |
+| Google AI | `ai-google` | Gemini、AI Studio、NotebookLM、Google AI 接口 |
+| xAI | `ai-xai` | Grok、xAI API |
+| Microsoft AI | `ai-microsoft` | Microsoft Copilot 和 Azure AI |
+| GitHub Copilot | `ai-github` | 独立于普通 GitHub 与 Microsoft Copilot |
+| Perplexity | `ai-perplexity` | 搜索和文件资源 |
+| Cursor | `ai-cursor` | 客户端、接口与资源 |
+
+另外分别提供 Meta AI、Mistral AI、Poe、OpenRouter、Groq、Hugging Face、Cohere、Midjourney、ElevenLabs、Suno、Runway、Windsurf、Replicate 和 Character.AI。完整地址见[客户端配置片段](dist/snippets/)。OpenAI、Anthropic、Google AI、xAI、GitHub Copilot 各自接入独立上游，其余 AI 分类由手工规则维护。
+
+## 去广告
 
 去广告采用域名拦截，不需要安装 HTTPS 证书。保留 YouTube 的播放域名，无法保证去除[与正片共用域名的广告](https://adguard-dns.io/en/blog/dns-content-blocking-at-scale.html)。遇到误拦，在「上游与排除」中排除实际命中的规则，重新发布后刷新订阅。排除精确域名不能抵消仍然存在的父级后缀规则。
 

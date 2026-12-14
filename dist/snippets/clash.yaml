@@ -13,12 +13,159 @@ rule-providers:
     url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/adblock.yaml
     path: ./ruleset/chill-adblock.yaml
     interval: 86400
-  chill-global-ai:
+  chill-ai-openai:
     type: http
     behavior: classical
     format: yaml
-    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/global-ai.yaml
-    path: ./ruleset/chill-global-ai.yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-openai.yaml
+    path: ./ruleset/chill-ai-openai.yaml
+    interval: 86400
+  chill-ai-anthropic:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-anthropic.yaml
+    path: ./ruleset/chill-ai-anthropic.yaml
+    interval: 86400
+  chill-ai-google:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-google.yaml
+    path: ./ruleset/chill-ai-google.yaml
+    interval: 86400
+  chill-ai-xai:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-xai.yaml
+    path: ./ruleset/chill-ai-xai.yaml
+    interval: 86400
+  chill-ai-microsoft:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-microsoft.yaml
+    path: ./ruleset/chill-ai-microsoft.yaml
+    interval: 86400
+  chill-ai-github:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-github.yaml
+    path: ./ruleset/chill-ai-github.yaml
+    interval: 86400
+  chill-ai-perplexity:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-perplexity.yaml
+    path: ./ruleset/chill-ai-perplexity.yaml
+    interval: 86400
+  chill-ai-cursor:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-cursor.yaml
+    path: ./ruleset/chill-ai-cursor.yaml
+    interval: 86400
+  chill-ai-meta:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-meta.yaml
+    path: ./ruleset/chill-ai-meta.yaml
+    interval: 86400
+  chill-ai-mistral:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-mistral.yaml
+    path: ./ruleset/chill-ai-mistral.yaml
+    interval: 86400
+  chill-ai-poe:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-poe.yaml
+    path: ./ruleset/chill-ai-poe.yaml
+    interval: 86400
+  chill-ai-openrouter:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-openrouter.yaml
+    path: ./ruleset/chill-ai-openrouter.yaml
+    interval: 86400
+  chill-ai-groq:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-groq.yaml
+    path: ./ruleset/chill-ai-groq.yaml
+    interval: 86400
+  chill-ai-huggingface:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-huggingface.yaml
+    path: ./ruleset/chill-ai-huggingface.yaml
+    interval: 86400
+  chill-ai-cohere:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-cohere.yaml
+    path: ./ruleset/chill-ai-cohere.yaml
+    interval: 86400
+  chill-ai-midjourney:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-midjourney.yaml
+    path: ./ruleset/chill-ai-midjourney.yaml
+    interval: 86400
+  chill-ai-elevenlabs:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-elevenlabs.yaml
+    path: ./ruleset/chill-ai-elevenlabs.yaml
+    interval: 86400
+  chill-ai-suno:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-suno.yaml
+    path: ./ruleset/chill-ai-suno.yaml
+    interval: 86400
+  chill-ai-runway:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-runway.yaml
+    path: ./ruleset/chill-ai-runway.yaml
+    interval: 86400
+  chill-ai-windsurf:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-windsurf.yaml
+    path: ./ruleset/chill-ai-windsurf.yaml
+    interval: 86400
+  chill-ai-replicate:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-replicate.yaml
+    path: ./ruleset/chill-ai-replicate.yaml
+    interval: 86400
+  chill-ai-character:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/clash/ai-character.yaml
+    path: ./ruleset/chill-ai-character.yaml
     interval: 86400
   chill-youtube:
     type: http
@@ -80,7 +227,28 @@ rule-providers:
 rules:
   - 'RULE-SET,chill-ibkr-trading,DIRECT'
   - 'RULE-SET,chill-adblock,REJECT'
-  - 'RULE-SET,chill-global-ai,GPT'
+  - 'RULE-SET,chill-ai-openai,AI 专用'
+  - 'RULE-SET,chill-ai-anthropic,AI 专用'
+  - 'RULE-SET,chill-ai-google,AI 专用'
+  - 'RULE-SET,chill-ai-xai,AI 专用'
+  - 'RULE-SET,chill-ai-microsoft,AI 专用'
+  - 'RULE-SET,chill-ai-github,AI 专用'
+  - 'RULE-SET,chill-ai-perplexity,AI 专用'
+  - 'RULE-SET,chill-ai-cursor,AI 专用'
+  - 'RULE-SET,chill-ai-meta,AI 专用'
+  - 'RULE-SET,chill-ai-mistral,AI 专用'
+  - 'RULE-SET,chill-ai-poe,AI 专用'
+  - 'RULE-SET,chill-ai-openrouter,AI 专用'
+  - 'RULE-SET,chill-ai-groq,AI 专用'
+  - 'RULE-SET,chill-ai-huggingface,AI 专用'
+  - 'RULE-SET,chill-ai-cohere,AI 专用'
+  - 'RULE-SET,chill-ai-midjourney,AI 专用'
+  - 'RULE-SET,chill-ai-elevenlabs,AI 专用'
+  - 'RULE-SET,chill-ai-suno,AI 专用'
+  - 'RULE-SET,chill-ai-runway,AI 专用'
+  - 'RULE-SET,chill-ai-windsurf,AI 专用'
+  - 'RULE-SET,chill-ai-replicate,AI 专用'
+  - 'RULE-SET,chill-ai-character,AI 专用'
   - 'RULE-SET,chill-youtube,国际媒体'
   - 'RULE-SET,chill-github,美国节点'
   - 'RULE-SET,chill-media-metadata,全球加速'

@@ -1,0 +1,6 @@
+domain_suffix_set:
+  - 'meta.ai'
+  - 'metaaiusercontent.com'
+  - 'llama.com'
+domain_set:
+  - 'ai.meta.com'

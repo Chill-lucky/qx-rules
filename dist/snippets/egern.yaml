@@ -8,8 +8,92 @@ rules:
       policy: 'REJECT'
       update_interval: 86400
   - rule_set:
-      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/global-ai.yaml'
-      policy: 'GPT'
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-openai.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-anthropic.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-google.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-xai.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-microsoft.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-github.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-perplexity.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-cursor.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-meta.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-mistral.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-poe.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-openrouter.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-groq.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-huggingface.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-cohere.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-midjourney.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-elevenlabs.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-suno.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-runway.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-windsurf.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-replicate.yaml'
+      policy: 'AI 专用'
+      update_interval: 86400
+  - rule_set:
+      match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/ai-character.yaml'
+      policy: 'AI 专用'
       update_interval: 86400
   - rule_set:
       match: 'https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/egern/youtube.yaml'

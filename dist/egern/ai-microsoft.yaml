@@ -1,0 +1,10 @@
+domain_suffix_set:
+  - 'copilot.com'
+  - 'copilot.cloud.microsoft'
+  - 'copilot.microsoft.com'
+  - 'copilotstudio.microsoft.com'
+  - 'openai.azure.com'
+  - 'services.ai.azure.com'
+domain_set:
+  - 'sydney.bing.com'
+  - 'ai.azure.com'

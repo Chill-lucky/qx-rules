@@ -1,0 +1,4 @@
+domain:meta.ai
+domain:metaaiusercontent.com
+full:ai.meta.com
+domain:llama.com

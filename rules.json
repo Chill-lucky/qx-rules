@@ -77,9 +77,9 @@
       ]
     },
     {
-      "id": "global-ai",
-      "name": "国际 AI",
-      "policy": "GPT",
+      "id": "ai-openai",
+      "name": "OpenAI · ChatGPT",
+      "policy": "AI 专用",
       "enabled": true,
       "rules": [
         "DOMAIN-SUFFIX,openai.com",
@@ -93,6 +93,35 @@
         "DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
         "DOMAIN,openaicomproductionae4b.blob.core.windows.net",
         "DOMAIN,production-openaicom-storage.azureedge.net",
+        "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
+        "DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net",
+        "DOMAIN-SUFFIX,openai.org",
+        "DOMAIN-SUFFIX,searchgpt.com",
+        "DOMAIN,openai-api.arkoselabs.com",
+        "DOMAIN,chatgpt-ig.turn.livekit.cloud",
+        "DOMAIN,chatgpt-ig.host.livekit.cloud"
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list",
+          "enabled": true
+        }
+      ],
+      "exclude": [
+        "DOMAIN,browser-intake-datadoghq.com",
+        "DOMAIN,o207216.ingest.sentry.io",
+        "DOMAIN,o207216.ingest.us.sentry.io",
+        "DOMAIN,o33249.ingest.sentry.io",
+        "DOMAIN,o33249.ingest.us.sentry.io",
+        "DOMAIN,openai.qualtrics.com"
+      ]
+    },
+    {
+      "id": "ai-anthropic",
+      "name": "Anthropic · Claude",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
         "DOMAIN-SUFFIX,anthropic.com",
         "DOMAIN-SUFFIX,claude.ai",
         "DOMAIN-SUFFIX,claude.com",
@@ -100,7 +129,25 @@
         "DOMAIN-SUFFIX,claudemcpcontent.com",
         "DOMAIN-SUFFIX,claudemcpclient.com",
         "DOMAIN-SUFFIX,claude.site",
-        "DOMAIN-SUFFIX,claudepages.dev",
+        "DOMAIN-SUFFIX,claudepages.dev"
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list",
+          "enabled": true
+        }
+      ],
+      "exclude": [
+        "DOMAIN,http-intake.logs.us5.datadoghq.com",
+        "DOMAIN,o1158394.ingest.us.sentry.io"
+      ]
+    },
+    {
+      "id": "ai-google",
+      "name": "Google · Gemini",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
         "DOMAIN-SUFFIX,ai.google",
         "DOMAIN-SUFFIX,ai.google.dev",
         "DOMAIN-SUFFIX,aistudio.google.com",
@@ -158,27 +205,43 @@
         "DOMAIN,stitch.withgoogle.com",
         "DOMAIN-SUFFIX,colab.research.google.com",
         "DOMAIN-SUFFIX,colab.sandbox.google.com",
-        "DOMAIN,colab.google.com",
+        "DOMAIN,colab.google.com"
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list",
+          "enabled": true
+        }
+      ],
+      "exclude": []
+    },
+    {
+      "id": "ai-xai",
+      "name": "xAI · Grok",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
         "DOMAIN-SUFFIX,x.ai",
         "DOMAIN-SUFFIX,grok.com",
         "DOMAIN-SUFFIX,grok.x.com",
         "DOMAIN-SUFFIX,grokusercontent.com",
         "DOMAIN-SUFFIX,grokipedia.com",
-        "DOMAIN,accounts.spacexsi.com",
-        "DOMAIN-SUFFIX,cursor.com",
-        "DOMAIN-SUFFIX,cursor.sh",
-        "DOMAIN-SUFFIX,cursorapi.com",
-        "DOMAIN-SUFFIX,cursor-cdn.com",
-        "DOMAIN-SUFFIX,cursorvm.com",
-        "DOMAIN,anysphere-binaries.s3.us-east-1.amazonaws.com",
-        "DOMAIN,agent-stores.s3.us-east-1.amazonaws.com",
-        "DOMAIN,agent-stores.s3.amazonaws.com",
-        "DOMAIN,cursor.blob.core.windows.net",
-        "DOMAIN-SUFFIX,perplexity.ai",
-        "DOMAIN-SUFFIX,perplexity.com",
-        "DOMAIN-SUFFIX,pplx.ai",
-        "DOMAIN,ppl-ai-file-upload.s3.amazonaws.com",
-        "DOMAIN,pplx-res.cloudinary.com",
+        "DOMAIN,accounts.spacexsi.com"
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/xai.list",
+          "enabled": true
+        }
+      ],
+      "exclude": []
+    },
+    {
+      "id": "ai-microsoft",
+      "name": "Microsoft AI",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
         "DOMAIN-SUFFIX,copilot.com",
         "DOMAIN-SUFFIX,copilot.cloud.microsoft",
         "DOMAIN-SUFFIX,copilot.microsoft.com",
@@ -186,7 +249,17 @@
         "DOMAIN,sydney.bing.com",
         "DOMAIN,ai.azure.com",
         "DOMAIN-SUFFIX,openai.azure.com",
-        "DOMAIN-SUFFIX,services.ai.azure.com",
+        "DOMAIN-SUFFIX,services.ai.azure.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-github",
+      "name": "GitHub Copilot",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
         "DOMAIN-SUFFIX,githubcopilot.com",
         "DOMAIN,copilot-proxy.githubusercontent.com",
         "DOMAIN,origin-tracker.githubusercontent.com",
@@ -197,77 +270,220 @@
         "DOMAIN,production-copilot-host-eastasia.webpubsub.azure.com",
         "DOMAIN,production-copilot-host-austriaeast.webpubsub.azure.com",
         "DOMAIN,production-copilot-host-westus.webpubsub.azure.com",
-        "DOMAIN,production-copilot-host-westus3.webpubsub.azure.com",
-        "DOMAIN-SUFFIX,meta.ai",
-        "DOMAIN-SUFFIX,metaaiusercontent.com",
-        "DOMAIN,ai.meta.com",
-        "DOMAIN-SUFFIX,llama.com",
-        "DOMAIN-SUFFIX,mistral.ai",
-        "DOMAIN-SUFFIX,poe.com",
-        "DOMAIN-SUFFIX,poecdn.net",
-        "DOMAIN-SUFFIX,openrouter.ai",
-        "DOMAIN-SUFFIX,groq.com",
-        "DOMAIN-SUFFIX,huggingface.co",
-        "DOMAIN-SUFFIX,hf.co",
-        "DOMAIN-SUFFIX,hf.space",
-        "DOMAIN-SUFFIX,cohere.com",
-        "DOMAIN-SUFFIX,cohere.ai",
-        "DOMAIN-SUFFIX,midjourney.com",
-        "DOMAIN-SUFFIX,elevenlabs.io",
-        "DOMAIN-SUFFIX,elevencdn.com",
-        "DOMAIN-SUFFIX,suno.com",
-        "DOMAIN-SUFFIX,runwayml.com",
-        "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
-        "DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net",
-        "DOMAIN-SUFFIX,windsurf.com",
-        "DOMAIN-SUFFIX,windsurf.build",
-        "DOMAIN-SUFFIX,codeium.com",
-        "DOMAIN-SUFFIX,codeiumdata.com",
-        "DOMAIN-SUFFIX,openai.org",
-        "DOMAIN-SUFFIX,searchgpt.com",
-        "DOMAIN-SUFFIX,huggingface.com",
-        "DOMAIN-SUFFIX,replicate.com",
-        "DOMAIN-SUFFIX,replicate.delivery",
-        "DOMAIN-SUFFIX,character.ai",
-        "DOMAIN-SUFFIX,c.ai",
-        "DOMAIN,openai-api.arkoselabs.com",
-        "DOMAIN,chatgpt-ig.turn.livekit.cloud",
-        "DOMAIN,chatgpt-ig.host.livekit.cloud"
+        "DOMAIN,production-copilot-host-westus3.webpubsub.azure.com"
       ],
       "sources": [
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list",
-          "enabled": true
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list",
-          "enabled": true
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list",
-          "enabled": true
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/xai.list",
-          "enabled": true
-        },
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github-copilot.list",
           "enabled": true
         }
       ],
       "exclude": [
-        "DOMAIN,browser-intake-datadoghq.com",
-        "DOMAIN,o207216.ingest.sentry.io",
-        "DOMAIN,o207216.ingest.us.sentry.io",
-        "DOMAIN,o33249.ingest.sentry.io",
-        "DOMAIN,o33249.ingest.us.sentry.io",
-        "DOMAIN,openai.qualtrics.com",
-        "DOMAIN,http-intake.logs.us5.datadoghq.com",
-        "DOMAIN,o1158394.ingest.us.sentry.io",
         "DOMAIN,copilot-telemetry-service.githubusercontent.com",
         "DOMAIN,copilot-telemetry.githubusercontent.com"
       ]
+    },
+    {
+      "id": "ai-perplexity",
+      "name": "Perplexity",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,perplexity.ai",
+        "DOMAIN-SUFFIX,perplexity.com",
+        "DOMAIN-SUFFIX,pplx.ai",
+        "DOMAIN,ppl-ai-file-upload.s3.amazonaws.com",
+        "DOMAIN,pplx-res.cloudinary.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-cursor",
+      "name": "Cursor",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,cursor.com",
+        "DOMAIN-SUFFIX,cursor.sh",
+        "DOMAIN-SUFFIX,cursorapi.com",
+        "DOMAIN-SUFFIX,cursor-cdn.com",
+        "DOMAIN-SUFFIX,cursorvm.com",
+        "DOMAIN,anysphere-binaries.s3.us-east-1.amazonaws.com",
+        "DOMAIN,agent-stores.s3.us-east-1.amazonaws.com",
+        "DOMAIN,agent-stores.s3.amazonaws.com",
+        "DOMAIN,cursor.blob.core.windows.net"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-meta",
+      "name": "Meta AI",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,meta.ai",
+        "DOMAIN-SUFFIX,metaaiusercontent.com",
+        "DOMAIN,ai.meta.com",
+        "DOMAIN-SUFFIX,llama.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-mistral",
+      "name": "Mistral AI",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,mistral.ai"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-poe",
+      "name": "Poe",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,poe.com",
+        "DOMAIN-SUFFIX,poecdn.net"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-openrouter",
+      "name": "OpenRouter",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,openrouter.ai"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-groq",
+      "name": "Groq",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,groq.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-huggingface",
+      "name": "Hugging Face",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,huggingface.co",
+        "DOMAIN-SUFFIX,hf.co",
+        "DOMAIN-SUFFIX,hf.space",
+        "DOMAIN-SUFFIX,huggingface.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-cohere",
+      "name": "Cohere",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,cohere.com",
+        "DOMAIN-SUFFIX,cohere.ai"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-midjourney",
+      "name": "Midjourney",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,midjourney.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-elevenlabs",
+      "name": "ElevenLabs",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,elevenlabs.io",
+        "DOMAIN-SUFFIX,elevencdn.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-suno",
+      "name": "Suno",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,suno.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-runway",
+      "name": "Runway",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,runwayml.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-windsurf",
+      "name": "Windsurf",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,windsurf.com",
+        "DOMAIN-SUFFIX,windsurf.build",
+        "DOMAIN-SUFFIX,codeium.com",
+        "DOMAIN-SUFFIX,codeiumdata.com"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-replicate",
+      "name": "Replicate",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,replicate.com",
+        "DOMAIN-SUFFIX,replicate.delivery"
+      ],
+      "sources": [],
+      "exclude": []
+    },
+    {
+      "id": "ai-character",
+      "name": "Character.AI",
+      "policy": "AI 专用",
+      "enabled": true,
+      "rules": [
+        "DOMAIN-SUFFIX,character.ai",
+        "DOMAIN-SUFFIX,c.ai"
+      ],
+      "sources": [],
+      "exclude": []
     },
     {
       "id": "youtube",

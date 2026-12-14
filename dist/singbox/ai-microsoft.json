@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "domain_suffix": [
+        "copilot.com",
+        "copilot.cloud.microsoft",
+        "copilot.microsoft.com",
+        "copilotstudio.microsoft.com",
+        "openai.azure.com",
+        "services.ai.azure.com"
+      ]
+    },
+    {
+      "domain": [
+        "sydney.bing.com",
+        "ai.azure.com"
+      ]
+    }
+  ]
+}

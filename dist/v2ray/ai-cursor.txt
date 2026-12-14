@@ -1,0 +1,9 @@
+domain:cursor.com
+domain:cursor.sh
+domain:cursorapi.com
+domain:cursor-cdn.com
+domain:cursorvm.com
+full:anysphere-binaries.s3.us-east-1.amazonaws.com
+full:agent-stores.s3.us-east-1.amazonaws.com
+full:agent-stores.s3.amazonaws.com
+full:cursor.blob.core.windows.net

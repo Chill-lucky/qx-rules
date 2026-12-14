@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "domain_suffix": [
+        "x.ai",
+        "grok.com",
+        "grok.x.com",
+        "grokusercontent.com",
+        "grokipedia.com",
+        "grokbot.com"
+      ]
+    },
+    {
+      "domain": [
+        "accounts.spacexsi.com"
+      ]
+    }
+  ]
+}

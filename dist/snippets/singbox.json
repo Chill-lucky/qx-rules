@@ -17,9 +17,156 @@
       },
       {
         "type": "remote",
-        "tag": "chill-global-ai",
+        "tag": "chill-ai-openai",
         "format": "source",
-        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/global-ai.json",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-openai.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-anthropic",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-anthropic.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-google",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-google.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-xai",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-xai.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-microsoft",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-microsoft.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-github",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-github.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-perplexity",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-perplexity.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-cursor",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-cursor.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-meta",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-meta.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-mistral",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-mistral.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-poe",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-poe.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-openrouter",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-openrouter.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-groq",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-groq.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-huggingface",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-huggingface.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-cohere",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-cohere.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-midjourney",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-midjourney.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-elevenlabs",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-elevenlabs.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-suno",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-suno.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-runway",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-runway.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-windsurf",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-windsurf.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-replicate",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-replicate.json",
+        "update_interval": "24h"
+      },
+      {
+        "type": "remote",
+        "tag": "chill-ai-character",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/Chill-lucky/qx-rules/main/dist/singbox/ai-character.json",
         "update_interval": "24h"
       },
       {
@@ -90,9 +237,114 @@
         "action": "reject"
       },
       {
-        "rule_set": "chill-global-ai",
+        "rule_set": "chill-ai-openai",
         "action": "route",
-        "outbound": "GPT"
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-anthropic",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-google",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-xai",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-microsoft",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-github",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-perplexity",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-cursor",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-meta",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-mistral",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-poe",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-openrouter",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-groq",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-huggingface",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-cohere",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-midjourney",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-elevenlabs",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-suno",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-runway",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-windsurf",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-replicate",
+        "action": "route",
+        "outbound": "AI 专用"
+      },
+      {
+        "rule_set": "chill-ai-character",
+        "action": "route",
+        "outbound": "AI 专用"
       },
       {
         "rule_set": "chill-youtube",

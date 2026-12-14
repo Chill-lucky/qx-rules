@@ -167,16 +167,37 @@ function header() {
     ${btn("publish","发布到 GitHub","cloud","","publish"+(draft?" ready":""))}`;
 }
 function sidebar() {
-  const route=(key,title,marker,n="",isActive=false)=>`<button type="button" class="plain ${isActive?"active":""}" data-action="route" data-key="${esc(key)}" ${isActive?'aria-current="page"':""}>${marker}<span class="grow ellipsis">${esc(title)}</span><span class="count">${n}</span></button>`;
+  const route=(key,title,marker,n="",isActive=false)=>`<button type="button" class="plain ${isActive?"active":""}" data-action="route" data-key="${esc(key)}" title="${esc(title)}" ${isActive?'aria-current="page"':""}>${marker}<span class="grow ellipsis">${esc(title)}</span><span class="count">${n}</span></button>`;
   const pos=el("side-scroll")?.scrollTop||0;
+  const opened=new Set([...el("sidebar").querySelectorAll(".ai-services[open] button")].map(b=>b.dataset.key));
+  const groupRoute=g=>route("g:"+g.id,g.name,`<i class="dot ${color(g.id)}"></i>`,count(g.id),screen==="rules"&&category===g.id);
+  // Keep priority visible if a non-AI category is moved between two companies.
+  const items=groups(), links=[];
+  for (let i=0;i<items.length;) {
+    if (!items[i].id.startsWith("ai-")) {
+      links.push(groupRoute(items[i++]));
+      continue;
+    }
+    const companies=[];
+    while (items[i]?.id.startsWith("ai-")) companies.push(items[i++]);
+    const active=screen==="rules"&&companies.find(g=>g.id===category);
+    const expanded=active||companies.some(g=>opened.has("g:"+g.id));
+    links.push(`<details class="ai-services" ${expanded?"open":""}>
+      <summary class="row ${active?"active":""}">${icon("next",15)}
+        <span class="grow ellipsis">AI 服务${active?`<small class="ellipsis">${esc(active.name)}</small>`:""}</span>
+        <span class="count">${companies.length} 家</span></summary>
+      <div class="ai-companies">${companies.map(groupRoute).join("")}</div>
+    </details>`);
+  }
   el("sidebar").innerHTML=`<div class="brand row"><div class="mark">${icon("mark",24)}</div>分流管理</div>
     <div class="side-scroll" id="side-scroll"><nav class="nav">${Object.entries(screens).map(([id,name])=>route(id,name,icon(id,18),id==="rules"?groups().reduce((n,g)=>n+count(g.id),0):"",screen===id&&(screen!=="rules"||!category))).join("")}</nav>
     <div class="side-title spread">规则分类 · ${mergeLabel()} ${tool("new-group","添加分类","add")}</div>
-    <nav class="nav">${groups().map(g=>route("g:"+g.id,g.name,`<i class="dot ${color(g.id)}"></i>`,count(g.id),screen==="rules"&&category===g.id)).join("")}</nav></div>
+    <nav class="nav" aria-label="规则分类">${links.join("")}</nav></div>
     <div class="side-bottom">${state.canPublish?"":btn("login","连接 GitHub","cloud","","fill")}
     <a href="https://github.com/${esc(state.repo)}" target="_blank" rel="noopener noreferrer">${icon("repo",15)}<span class="ellipsis grow">${esc(state.repo)}</span>${icon("external",13)}</a>
     <div class="row muted"><i class="dot ${state.workflow?"ok":""}"></i>${state.workflow?"已配置自动构建":"自动构建待连接"}</div></div>`;
   el("side-scroll").scrollTop=pos;
+  el("sidebar").querySelector('[aria-current="page"]')?.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function render() {
   header();
@@ -342,12 +363,14 @@ function editRule(id,index,isExclude=false) {
   const current=group(id)?.rules[index];
   const [type,value]=(current||"DOMAIN-SUFFIX,").split(",");
   const title=isExclude?"添加排除":current?"编辑规则":"添加规则";
-  modal(title,`<label>规则分类<select name="id">${options(choices(),id||group("global-ai")?.id)}</select></label>
+  modal(title,`<label>规则分类<select name="id" required>
+      <option value="" disabled ${id?"":"selected"}>请选择分类</option>${options(choices(),id)}</select></label>
     <label>规则类型<select name="type" id="rule-type">${options(types,type)}</select></label>
     <label>匹配内容<input required type="text" id="value" name="value" value="${esc(value)}" maxlength="506" spellcheck="false" autofocus>
     <small>${isExclude?"按类型和内容精确排除，适用于上游与自定义规则。":"网址请仅填写域名，不含协议和路径。"}</small></label>`,
     current?"保存修改":"添加",fields=>{
       const target=group(fields.id);
+      if (!target) throw Error("请选择分类");
       const list=isExclude?target.exclude:target.rules;
       const value=fields.value.trim().toLowerCase();
       if (!value||value.includes(",")||/\s/.test(value)) throw Error("请填写一条有效的匹配内容");

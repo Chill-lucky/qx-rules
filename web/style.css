@@ -71,6 +71,24 @@ p,.wrap {overflow-wrap:anywhere}
 .nav .count {font-size:12px; color:#738094; font-variant-numeric:tabular-nums}
 .nav .active .count {color:var(--blue)}
 .nav .dot {margin-left:4px; margin-right:3px}
+.ai-services summary {
+  min-height:39px; padding:5px 12px; gap:12px; border-radius:8px;
+  list-style:none; color:#4e5d72;
+}
+.ai-services summary::-webkit-details-marker {display:none}
+.ai-services summary:hover {background:#edf0f6}
+.ai-services summary.active,.ai-services summary.active small {color:var(--blue)}
+.ai-services summary small {display:block}
+.ai-services[open] summary small {display:none}
+.ai-services[open] summary {margin-bottom:3px}
+.ai-services[open] summary svg {transform:rotate(90deg)}
+.ai-companies {
+  margin-left:12px; padding-left:5px; border-left:1px solid #dce2ed;
+  max-height:clamp(154px,36vh,304px); overflow-y:auto;
+}
+.ai-companies button.plain {font-size:13px; min-height:36px; gap:6px; padding:4px 9px 4px 5px}
+.ai-companies .grow {white-space:normal; overflow-wrap:anywhere; line-height:1.35}
+.ai-companies .dot {height:6px; width:6px}
 .side-title {margin:24px 1px 6px; padding:10px 1px 0 12px; font-size:12px; color:#69778c; border-top:1px solid var(--line); font-weight:500}
 .side-scroll {overflow:auto; flex:1; padding-bottom:18px}
 .side-bottom {border-top:1px solid var(--line); padding:14px 0 18px; font-size:12px}
