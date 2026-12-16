@@ -1,7 +1,0 @@
-__pycache__/
-.DS_Store
-.local/
-*.pyc
-routing-*.conf
-routing-*.yaml
-routing-*.json

@@ -1,7 +1,0 @@
-domain:x.ai
-domain:grok.com
-domain:grok.x.com
-domain:grokusercontent.com
-domain:grokipedia.com
-full:accounts.spacexsi.com
-domain:grokbot.com

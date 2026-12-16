@@ -1,8 +1,0 @@
-domain:copilot.com
-domain:copilot.cloud.microsoft
-domain:copilot.microsoft.com
-domain:copilotstudio.microsoft.com
-full:sydney.bing.com
-full:ai.azure.com
-domain:openai.azure.com
-domain:services.ai.azure.com

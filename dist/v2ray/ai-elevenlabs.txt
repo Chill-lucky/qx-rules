@@ -1,2 +1,0 @@
-domain:elevenlabs.io
-domain:elevencdn.com

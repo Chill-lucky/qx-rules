@@ -1,9 +1,0 @@
-domain_suffix_set:
-  - 'x.ai'
-  - 'grok.com'
-  - 'grok.x.com'
-  - 'grokusercontent.com'
-  - 'grokipedia.com'
-  - 'grokbot.com'
-domain_set:
-  - 'accounts.spacexsi.com'

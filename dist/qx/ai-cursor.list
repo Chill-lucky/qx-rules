@@ -1,9 +1,0 @@
-HOST-SUFFIX,cursor.com,AI 专用
-HOST-SUFFIX,cursor.sh,AI 专用
-HOST-SUFFIX,cursorapi.com,AI 专用
-HOST-SUFFIX,cursor-cdn.com,AI 专用
-HOST-SUFFIX,cursorvm.com,AI 专用
-HOST,anysphere-binaries.s3.us-east-1.amazonaws.com,AI 专用
-HOST,agent-stores.s3.us-east-1.amazonaws.com,AI 专用
-HOST,agent-stores.s3.amazonaws.com,AI 专用
-HOST,cursor.blob.core.windows.net,AI 专用
